@@ -33,9 +33,6 @@ public class RequestFurtherInformationServiceTest {
     private RequestFurtherInformationService requestFurtherInformationService;
 
     @Mock
-    private FeatureToggleService featureToggleService;
-
-    @Mock
     private ObjectMapper objectMapper;
 
     @Mock
