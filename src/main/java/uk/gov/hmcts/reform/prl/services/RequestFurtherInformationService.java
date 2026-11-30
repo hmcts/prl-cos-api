@@ -35,7 +35,6 @@ import static uk.gov.hmcts.reform.prl.enums.State.AWAITING_INFORMATION;
 @Service
 public class RequestFurtherInformationService {
 
-    private final FeatureToggleService featureToggleService;
     private final ObjectMapper objectMapper;
     private final CcdCoreCaseDataService ccdCoreCaseDataService;
     private final SystemUserService systemUserService;

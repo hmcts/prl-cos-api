@@ -13,7 +13,6 @@ import uk.gov.hmcts.reform.prl.enums.State;
 import uk.gov.hmcts.reform.prl.models.complextypes.tab.summarytab.summary.CaseStatus;
 import uk.gov.hmcts.reform.prl.services.AuthorisationService;
 import uk.gov.hmcts.reform.prl.services.ExitAwaitingInformationService;
-import uk.gov.hmcts.reform.prl.services.FeatureToggleService;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -44,9 +43,6 @@ public class ExitAwaitingInformationControllerTest {
 
     @Mock
     private AuthorisationService authorisationService;
-
-    @Mock
-    private FeatureToggleService featureToggleService;
 
     private CallbackRequest callbackRequest;
     private Map<String, Object> caseData;

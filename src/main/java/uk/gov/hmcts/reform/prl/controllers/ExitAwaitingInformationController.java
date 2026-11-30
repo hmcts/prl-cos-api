@@ -20,7 +20,6 @@ import uk.gov.hmcts.reform.ccd.client.model.CallbackRequest;
 import uk.gov.hmcts.reform.prl.constants.PrlAppsConstants;
 import uk.gov.hmcts.reform.prl.services.AuthorisationService;
 import uk.gov.hmcts.reform.prl.services.ExitAwaitingInformationService;
-import uk.gov.hmcts.reform.prl.services.FeatureToggleService;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.INVALID_CLIENT;
@@ -32,7 +31,6 @@ public class ExitAwaitingInformationController {
 
     private final ExitAwaitingInformationService exitAwaitingInformationService;
     private final AuthorisationService authorisationService;
-    private final FeatureToggleService featureToggleService;
 
     @PostMapping(path = "/submit-exit-awaiting-information", consumes = APPLICATION_JSON, produces = APPLICATION_JSON)
     @Operation(description = "Exit awaiting information callback to update case data and set case status")

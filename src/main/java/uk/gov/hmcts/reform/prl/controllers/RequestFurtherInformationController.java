@@ -22,7 +22,6 @@ import uk.gov.hmcts.reform.ccd.client.model.SubmittedCallbackResponse;
 import uk.gov.hmcts.reform.prl.constants.PrlAppsConstants;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CallbackResponse;
 import uk.gov.hmcts.reform.prl.services.AuthorisationService;
-import uk.gov.hmcts.reform.prl.services.FeatureToggleService;
 import uk.gov.hmcts.reform.prl.services.RequestFurtherInformationService;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
@@ -35,7 +34,6 @@ import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.INVALID_CLIENT;
 public class RequestFurtherInformationController {
     private final RequestFurtherInformationService requestFurtherInformationService;
     private final AuthorisationService authorisationService;
-    private final FeatureToggleService featureToggleService;
     public static final String CONFIRMATION_HEADER = "confirmationHeader";
 
     @PostMapping(path = "/submit-request-further-information", consumes = APPLICATION_JSON, produces = APPLICATION_JSON)

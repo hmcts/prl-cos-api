@@ -13,7 +13,6 @@ import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.prl.models.complextypes.tab.summarytab.summary.CaseStatus;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CallbackResponse;
 import uk.gov.hmcts.reform.prl.services.AuthorisationService;
-import uk.gov.hmcts.reform.prl.services.FeatureToggleService;
 import uk.gov.hmcts.reform.prl.services.RequestFurtherInformationService;
 
 import java.util.ArrayList;
@@ -41,9 +40,6 @@ public class RequestFurtherInformationControllerTest {
 
     @Mock
     private RequestFurtherInformationService requestFurtherInformationService;
-
-    @Mock
-    private FeatureToggleService featureToggleService;
 
     @Mock
     private AuthorisationService authorisationService;

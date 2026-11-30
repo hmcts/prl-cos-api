@@ -16,7 +16,6 @@ import uk.gov.hmcts.reform.ccd.client.model.CallbackRequest;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.prl.models.complextypes.tab.summarytab.summary.CaseStatus;
 import uk.gov.hmcts.reform.prl.services.AuthorisationService;
-import uk.gov.hmcts.reform.prl.services.FeatureToggleService;
 import uk.gov.hmcts.reform.prl.services.RequestFurtherInformationService;
 
 import java.util.ArrayList;
@@ -63,9 +62,6 @@ public class RequestFurtherInformationControllerIntegrationTest {
 
     @MockBean
     private RequestFurtherInformationService requestFurtherInformationService;
-
-    @MockBean
-    private FeatureToggleService featureToggleService;
 
     @Before
     public void setUp() {
