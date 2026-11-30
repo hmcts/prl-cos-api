@@ -2,13 +2,17 @@ package uk.gov.hmcts.reform.prl.services;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import feign.FeignException;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
 import uk.gov.hmcts.reform.prl.clients.LocationRefDataApi;
@@ -34,7 +38,8 @@ import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.FAMILY_COURT_TY
 import static uk.gov.hmcts.reform.prl.services.LocationRefDataService.MIDLANDS;
 import static uk.gov.hmcts.reform.prl.services.LocationRefDataService.SCOTLAND;
 
-@RunWith(MockitoJUnitRunner.Silent.class)
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 public class LocationRefDataServiceTest {
 
     @InjectMocks
@@ -53,7 +58,7 @@ public class LocationRefDataServiceTest {
     private FeatureToggleService featureToggleService;
 
 
-    @Before
+    @BeforeEach
     public void setUp() {
         when(authTokenGenerator.generate()).thenReturn("");
         ReflectionTestUtils.setField(locationRefDataService,"courtsToFilter", "1:email,2:email,3:email,4:email");
@@ -355,12 +360,14 @@ public class LocationRefDataServiceTest {
         assertTrue(locationRefDataService.isCourtOnboarded("195520"));
     }
 
-    @Test
-    public void testOfflineConfigurationTakesPrecedenceForDuplicateCourtIds() {
-        for (String configuration : List.of("234946,234946:offline@example.test", "234946:offline@example.test,234946")) {
-            ReflectionTestUtils.setField(locationRefDataService, "courtsToFilter", configuration);
-            assertFalse(configuration, locationRefDataService.isCourtOnboarded("234946"));
-        }
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "234946,234946:offline@example.test",
+        "234946:offline@example.test,234946"
+    })
+    public void testOfflineConfigurationTakesPrecedenceForDuplicateCourtIds(String configuration) {
+        ReflectionTestUtils.setField(locationRefDataService, "courtsToFilter", configuration);
+        assertFalse(configuration, locationRefDataService.isCourtOnboarded("234946"));
     }
 
     @Test

@@ -4,15 +4,18 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import javassist.NotFoundException;
 import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.ccd.client.model.EventRequestData;
 import uk.gov.hmcts.reform.ccd.client.model.StartEventResponse;
@@ -63,7 +66,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.PERMISSION_REQUIRED_DOCUMENT;
@@ -71,7 +73,7 @@ import static uk.gov.hmcts.reform.prl.enums.CaseEvent.CITIZEN_CASE_CREATE;
 import static uk.gov.hmcts.reform.prl.utils.ElementUtils.element;
 import static uk.gov.hmcts.reform.prl.utils.ElementUtils.wrapElements;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class CitizenCaseUpdateServiceTest {
 
     @InjectMocks
@@ -122,7 +124,7 @@ public class CitizenCaseUpdateServiceTest {
     public static final String eventId = "confirmYourDetails";
     private static PartyDetails partyDetails;
 
-    @Before
+    @BeforeEach
     public void setup() {
         caseData = CaseData.builder()
             .id(12345L)
@@ -332,8 +334,10 @@ public class CitizenCaseUpdateServiceTest {
         ));
     }
 
-    @Test
-    public void testSubmitApplicationNoCourtName() throws IOException, NotFoundException {
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = " \t ")
+    public void testSubmitApplicationNoCourtName(String siteName) throws IOException, NotFoundException {
         C100RebuildData c100RebuildData = getC100RebuildData();
         partyDetails = PartyDetails.builder().build();
         caseData = caseData.toBuilder()
@@ -371,25 +375,21 @@ public class CitizenCaseUpdateServiceTest {
         when(objectMapper.convertValue(any(CaseData.class), eq(Map.class))).thenReturn(caseDetails1);
         when(partyLevelCaseFlagsService.generateAndStoreCaseFlags(String.valueOf(12345L)))
             .thenReturn(CaseDetails.builder().id(12345L).build());
-        for (String siteName : new String[]{null, "", " \t "}) {
-            CourtVenue courtVenue = CourtVenue.builder().courtEpimmsId("123")
-                .siteName(siteName).courtName("Formal Court Name").build();
-            when(courtLocatorService.getNearestFamilyCourt(any(CaseData.class))).thenReturn(courtVenue);
+        CourtVenue courtVenue = CourtVenue.builder().courtEpimmsId("123")
+            .siteName(siteName).courtName("Formal Court Name").build();
+        when(courtLocatorService.getNearestFamilyCourt(any(CaseData.class))).thenReturn(courtVenue);
 
-            Assert.assertNotNull(citizenCaseUpdateService.submitCitizenC100Application(
-                authToken,
-                String.valueOf(caseId),
-                "citizenSaveC100DraftInternal",
-                caseData
-            ));
-        }
+        Assert.assertNotNull(citizenCaseUpdateService.submitCitizenC100Application(
+            authToken,
+            String.valueOf(caseId),
+            "citizenSaveC100DraftInternal",
+            caseData
+        ));
 
         ArgumentCaptor<CaseData> courtDataCaptor = ArgumentCaptor.forClass(CaseData.class);
-        verify(citizenPartyDetailsMapper, times(3)).buildUpdatedCaseData(courtDataCaptor.capture(), eq(c100RebuildData));
-        for (CaseData submittedCaseData : courtDataCaptor.getAllValues()) {
-            Assert.assertEquals("No Court Fetched", submittedCaseData.getCourtName());
-            Assert.assertNull(submittedCaseData.getCourtId());
-        }
+        verify(citizenPartyDetailsMapper).buildUpdatedCaseData(courtDataCaptor.capture(), eq(c100RebuildData));
+        Assert.assertEquals("No Court Fetched", courtDataCaptor.getValue().getCourtName());
+        Assert.assertNull(courtDataCaptor.getValue().getCourtId());
     }
 
     @Test
