@@ -650,8 +650,8 @@ public class UpdatePartyDetailsService {
                     || CaseUtils.checkIfAddressIsChanged(respondent.getValue(), resp1.getValue())
                     || CaseUtils.isPhoneNumberChanged(respondent.getValue(), resp1.getValue())
                     || !Objects.equals(respondent.getValue().getLiveInRefuge(), resp1.getValue().getLiveInRefuge())
-                    || !(resp1.getValue().getLabelForDynamicList().equals(respondent.getValue()
-                    .getLabelForDynamicList())))).toList();
+                    || !Objects.equals(resp1.getValue().getLabelForDynamicList(), respondent.getValue()
+                    .getLabelForDynamicList()))).toList();
         } else {
             PartyDetails respondentDetailsFL401 = caseDataBefore.getRespondentsFL401();
             // if we did not have a respondent in the before case, the respondent is NEW so isChanged = true
@@ -662,8 +662,8 @@ public class UpdatePartyDetailsService {
                 || !Objects.equals(respondent.getValue().getLiveInRefuge(), respondentDetailsFL401.getLiveInRefuge())
                 || CaseUtils.checkIfAddressIsChanged(respondent.getValue(), respondentDetailsFL401)
                 || (CaseUtils.isPhoneNumberChanged(respondent.getValue(), respondentDetailsFL401))
-                || !(respondent.getValue().getLabelForDynamicList().equals(respondentDetailsFL401
-                .getLabelForDynamicList()))) {
+                || !Objects.equals(respondent.getValue().getLabelForDynamicList(), respondentDetailsFL401
+                .getLabelForDynamicList())) {
                 return true;
             }
         }
