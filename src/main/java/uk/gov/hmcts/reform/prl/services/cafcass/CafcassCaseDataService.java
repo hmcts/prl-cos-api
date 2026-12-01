@@ -346,7 +346,13 @@ public class CafcassCaseDataService {
             "data.stmtOfServiceForOrder",
             "data.stmtOfServiceForApplication",
             "data.finalServedApplicationDetailsList",
-            "data.additionalOrderDocuments"
+            "data.additionalOrderDocuments",
+            "data.responseToAllegationsOfHarmYesOrNoResponse",
+            "data.respAohDomesticAbuseYesNo",
+            "data.respAohChildAbductionYesNo",
+            "data.respAohChildAbuseYesNo",
+            "data.respAohSubstanceAbuseYesNo",
+            "data.safetyConcerns"
         );
     }
 }
