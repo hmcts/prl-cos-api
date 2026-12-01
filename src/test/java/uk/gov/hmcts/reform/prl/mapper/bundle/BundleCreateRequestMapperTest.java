@@ -1,5 +1,6 @@
 package uk.gov.hmcts.reform.prl.mapper.bundle;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -37,8 +38,10 @@ import uk.gov.hmcts.reform.prl.models.dto.hearings.CaseHearing;
 import uk.gov.hmcts.reform.prl.models.dto.hearings.HearingDaySchedule;
 import uk.gov.hmcts.reform.prl.models.dto.hearings.Hearings;
 import uk.gov.hmcts.reform.prl.services.CaseNameService;
+import uk.gov.hmcts.reform.prl.services.CourtPrefixDataLoader;
 import uk.gov.hmcts.reform.prl.services.FeatureToggleService;
 import uk.gov.hmcts.reform.prl.utils.ElementUtils;
+import uk.gov.hmcts.reform.prl.utils.csv.CsvReader;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -112,11 +115,18 @@ public class BundleCreateRequestMapperTest {
 
     private FeatureToggleService featureToggleService;
 
+    private CourtPrefixDataLoader courtPrefixDataLoader;
+
+    private ObjectMapper objectMapper;
+
     @Before
     public void setUp() {
         hearingDetailsMapperUtil = new HearingDetailsMapperUtil();
         featureToggleService = mock(FeatureToggleService.class);
-        caseNameService = new CaseNameService(featureToggleService);
+
+        courtPrefixDataLoader = new CourtPrefixDataLoader(new CsvReader());
+        objectMapper = new ObjectMapper();
+        caseNameService = new CaseNameService(featureToggleService, courtPrefixDataLoader, objectMapper);
         bundleCreateRequestMapper = new BundleCreateRequestMapper(hearingDetailsMapperUtil, caseNameService);
         futureHearingDateTime = LocalDateTime.now().plusDays(7);
     }

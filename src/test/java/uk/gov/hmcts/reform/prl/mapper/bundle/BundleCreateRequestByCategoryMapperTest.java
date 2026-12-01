@@ -1,5 +1,6 @@
 package uk.gov.hmcts.reform.prl.mapper.bundle;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,9 +28,11 @@ import uk.gov.hmcts.reform.prl.models.dto.hearings.CaseHearing;
 import uk.gov.hmcts.reform.prl.models.dto.hearings.HearingDaySchedule;
 import uk.gov.hmcts.reform.prl.models.dto.hearings.Hearings;
 import uk.gov.hmcts.reform.prl.services.CaseNameService;
+import uk.gov.hmcts.reform.prl.services.CourtPrefixDataLoader;
 import uk.gov.hmcts.reform.prl.services.FeatureToggleService;
 import uk.gov.hmcts.reform.prl.services.SystemUserService;
 import uk.gov.hmcts.reform.prl.utils.ElementUtils;
+import uk.gov.hmcts.reform.prl.utils.csv.CsvReader;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -73,13 +76,19 @@ class BundleCreateRequestByCategoryMapperTest {
 
     private CaseNameService caseNameService;
 
+    private CourtPrefixDataLoader courtPrefixDataLoader;
+
+    private ObjectMapper objectMapper;
+
     @Mock
     private FeatureToggleService featureToggleService;
 
     @BeforeEach
     void setUp() {
         hearingDetailsMapperUtil = new HearingDetailsMapperUtil();
-        caseNameService = new CaseNameService(featureToggleService);
+        courtPrefixDataLoader = new CourtPrefixDataLoader(new CsvReader());
+        objectMapper = new ObjectMapper();
+        caseNameService = new CaseNameService(featureToggleService, courtPrefixDataLoader, objectMapper);
         bundleCreateRequestByCategoryMapper = new BundleCreateRequestByCategoryMapper(categoriesAndDocumentsHelper,
                                                                                       systemUserService,
                                                                                       bundleCategoryConfig,
