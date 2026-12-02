@@ -8,7 +8,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import uk.gov.hmcts.reform.prl.enums.ContactPreferences;
 import uk.gov.hmcts.reform.prl.enums.YesNoDontKnow;
@@ -23,7 +22,6 @@ import uk.gov.hmcts.reform.prl.models.email.EmailTemplateNames;
 import uk.gov.hmcts.reform.prl.services.EmailService;
 import uk.gov.hmcts.reform.prl.services.FeatureToggleService;
 import uk.gov.hmcts.reform.prl.utils.CommonUtils;
-import uk.gov.hmcts.reform.prl.utils.MaskEmail;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -55,8 +53,6 @@ class BarristerChangeEventHandlerTest {
     private EmailService emailService;
     @Mock
     private FeatureToggleService featureToggleService;
-    @Spy
-    private MaskEmail maskEmail;
     @Captor
     private ArgumentCaptor<BarristerEmail> barristerEmailTemplateVarsArgumentCaptor;
     @InjectMocks

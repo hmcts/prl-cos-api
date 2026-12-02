@@ -77,12 +77,13 @@ public class ServiceOfApplicationEmailService {
                                                       SendgridEmailTemplateNames template,
                                                       Map<String, Object> dynamicData,
                                                                           String servedParty) {
+        String caseReference = String.valueOf(dynamicData.get(CASE_REFERENCE));
         try {
             boolean emailSentSuccessfully = sendgridService.sendEmailUsingTemplateWithAttachments(
                 template,
                 authorization,
                 SendgridEmailConfig.builder()
-                    .caseReference(String.valueOf(dynamicData.get(CASE_REFERENCE)))
+                    .caseReference(caseReference)
                     .toEmailAddress(email)
                     .dynamicTemplateData(dynamicData)
                     .listOfAttachments(docs).languagePreference(LanguagePreference.english).build()
@@ -98,9 +99,11 @@ public class ServiceOfApplicationEmailService {
                     .build();
             }
         } catch (SendGridNotificationException e) {
-            log.error("there is a failure in sending email for email {} with exception {}", email,e.getMessage());
+            log.error("Failed to send service of application email for case {} using template {} (exception type: {})",
+                      caseReference, template, e.getClass().getSimpleName());
+            return null;
         }
-        log.error("there is a failure in sending email for party {}", servedParty);
+        log.error("Failed to send service of application email for case {} using template {}", caseReference, template);
         return null;
     }
 
@@ -133,9 +136,8 @@ public class ServiceOfApplicationEmailService {
                                    .format(ZonedDateTime.now(ZoneId.of(EUROPE_LONDON_TIME_ZONE)))).build();
             }
         } catch (SendGridNotificationException e) {
-            log.error("there is a failure in sending email to Local Authority {} with exception {}",
-                      email, e.getMessage()
-            );
+            log.error("Failed to send service of application email to the local authority for case {} (exception type: {})",
+                      caseData.getId(), e.getClass().getSimpleName());
         }
         return null;
     }

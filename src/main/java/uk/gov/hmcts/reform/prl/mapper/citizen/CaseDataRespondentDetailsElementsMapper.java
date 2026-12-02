@@ -109,9 +109,8 @@ public class CaseDataRespondentDetailsElementsMapper {
         try {
             return buildDateOfBirth(respondentDetails.getPersonalDetails().getApproxDateOfBirth());
         } catch (Exception e) {
-            log.warn("Unable to parse approx date of birth {} for respondent with id: {}",
-                     respondentDetails.getPersonalDetails().getApproxDateOfBirth(),
-                     respondentDetails.getId());
+            log.warn("Unable to parse respondent's approximate date of birth (exception type: {})",
+                     e.getClass().getSimpleName());
             return null;
         }
     }
