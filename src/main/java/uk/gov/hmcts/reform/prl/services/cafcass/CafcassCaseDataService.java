@@ -347,12 +347,12 @@ public class CafcassCaseDataService {
             "data.stmtOfServiceForApplication",
             "data.finalServedApplicationDetailsList",
             "data.additionalOrderDocuments",
-            "data.responseToAllegationsOfHarmYesOrNoResponse",
-            "data.respAohDomesticAbuseYesNo",
-            "data.respAohChildAbductionYesNo",
-            "data.respAohChildAbuseYesNo",
-            "data.respAohSubstanceAbuseYesNo",
-            "data.safetyConcerns"
+            "data.newAllegationsOfHarmYesNo",
+            "data.newAllegationsOfHarmDomesticAbuseYesNo",
+            "data.newAllegationsOfHarmChildAbductionYesNo",
+            "data.newAllegationsOfHarmChildAbuseYesNo",
+            "data.newAllegationsOfHarmSubstanceAbuseYesNo",
+            "data.newAllegationsOfHarmOtherConcerns"
         );
     }
 }
