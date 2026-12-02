@@ -1515,6 +1515,9 @@ public class ManageOrderService {
             .justiceLegalAdviserFullName(caseData.getJusticeLegalAdviserFullName())
             .magistrateLastName(caseData.getMagistrateLastName())
             .partiesAndRepresentation(caseData.getManageOrders().getPartiesAndRepresentation())
+            .didRespondentAttend(caseData.getManageOrders().getDidRespondentAttend())
+            .wasRespondentRepresented(caseData.getManageOrders().getWasRespondentRepresented())
+            .didCourtExplainTermsOfOrder(caseData.getManageOrders().getDidCourtExplainTermsOfOrder())
             .recitalsOrPreamble(getRecitalsOrPreamble(caseData.getManageOrders().getRecitalsOrPreamble(),
                                                       caseData.getManageOrders().getRecitalsOrPreambleRtf()))
             .recitalsOrPreambleRtf(getRecitalsOrPreambleForRtf(caseData.getManageOrders().getRecitalsOrPreamble(),
