@@ -1,5 +1,6 @@
 package uk.gov.hmcts.reform.prl.handlers;
 
+import ch.qos.logback.classic.Logger;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -8,12 +9,15 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.slf4j.LoggerFactory;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import uk.gov.hmcts.reform.prl.controllers.testingsupport.TestLogAppender;
 import uk.gov.hmcts.reform.prl.enums.ContactPreferences;
 import uk.gov.hmcts.reform.prl.enums.YesNoDontKnow;
 import uk.gov.hmcts.reform.prl.enums.YesOrNo;
 import uk.gov.hmcts.reform.prl.enums.barrister.TypeOfBarristerEventEnum;
 import uk.gov.hmcts.reform.prl.events.BarristerChangeEvent;
+import uk.gov.hmcts.reform.prl.exception.GovUkNotificationException;
 import uk.gov.hmcts.reform.prl.models.complextypes.PartyDetails;
 import uk.gov.hmcts.reform.prl.models.dto.barrister.AllocatedBarrister;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
@@ -32,6 +36,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isA;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -152,6 +157,35 @@ class BarristerChangeEventHandlerTest {
         barristerEmailVars = barristerEmailTemplateVarsArgumentCaptor.getValue();
         assertThat(barristerEmailVars)
             .isEqualTo(expectedBarristerEmailVars);
+    }
+
+    @Test
+    void shouldLogBarristerNotificationFailureAndStillNotifySolicitor() {
+        when(featureToggleService.isBarristerFeatureEnabled()).thenReturn(true);
+        String barristerEmail = allocatedBarrister.getBarristerEmail();
+        RuntimeException providerFailure = new IllegalArgumentException("Invalid recipient " + barristerEmail);
+        doThrow(new GovUkNotificationException(providerFailure.getMessage(), providerFailure))
+            .when(emailService).send(eq(barristerEmail), eq(CA_DA_ADD_BARRISTER_SELF), any(), any());
+
+        Logger logger = (Logger) LoggerFactory.getLogger(BarristerChangeEventHandler.class);
+        TestLogAppender appender = new TestLogAppender();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            barristerChangeEventHandler.notifyAddBarrister(barristerChangeEvent);
+
+            verify(emailService).send(eq(allocatedBarrister.getSolicitorEmail()), eq(CA_DA_ADD_BARRISTER_TO_SOLICITOR), any(), any());
+            assertThat(appender.getEvents())
+                .allSatisfy(event -> {
+                    assertThat(event.getFormattedMessage()).doesNotContain(barristerEmail);
+                    assertThat(event.getThrowableProxy()).isNull();
+                })
+                .anySatisfy(event -> assertThat(event.getFormattedMessage()).isEqualTo(
+                    "Failed to send barrister notification for case 123 using template " + CA_DA_ADD_BARRISTER_SELF));
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
+        }
     }
 
     @Test
