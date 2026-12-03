@@ -16,7 +16,6 @@ import uk.gov.hmcts.reform.ccd.client.model.CallbackRequest;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.prl.models.complextypes.tab.summarytab.summary.CaseStatus;
 import uk.gov.hmcts.reform.prl.services.AuthorisationService;
-import uk.gov.hmcts.reform.prl.services.FeatureToggleService;
 import uk.gov.hmcts.reform.prl.services.RequestFurtherInformationService;
 
 import java.util.ArrayList;
@@ -64,13 +63,9 @@ public class RequestFurtherInformationControllerIntegrationTest {
     @MockBean
     private RequestFurtherInformationService requestFurtherInformationService;
 
-    @MockBean
-    private FeatureToggleService featureToggleService;
-
     @Before
     public void setUp() {
         mockMvc = webAppContextSetup(webApplicationContext).build();
-        when(featureToggleService.isAwaitingInformationEnabled()).thenReturn(true);
     }
 
     @Test
@@ -158,20 +153,6 @@ public class RequestFurtherInformationControllerIntegrationTest {
                     .content(validCallbackRequestJson()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.errors[0]").value("Please enter a future date"));
-    }
-
-    @Test
-    public void shouldReturnEmptyValidationErrorsWhenFeatureToggleDisabled() throws Exception {
-        when(featureToggleService.isAwaitingInformationEnabled()).thenReturn(false);
-
-        mockMvc.perform(
-                post(VALIDATE_URL)
-                    .accept(APPLICATION_JSON)
-                    .contentType(APPLICATION_JSON)
-                    .content(validCallbackRequestJson()))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.errors").isArray())
-            .andExpect(jsonPath("$.errors").isEmpty());
     }
 
     @Test

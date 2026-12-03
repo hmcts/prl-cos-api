@@ -21,7 +21,6 @@ import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.STATE_FIELD;
 @Service
 public class ExitAwaitingInformationService {
 
-    private final FeatureToggleService featureToggleService;
     private final ObjectMapper objectMapper;
 
     public Map<String, Object> updateCase(CallbackRequest callbackRequest) {

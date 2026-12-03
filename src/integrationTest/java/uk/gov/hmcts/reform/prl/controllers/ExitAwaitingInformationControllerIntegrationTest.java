@@ -17,7 +17,6 @@ import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.prl.enums.State;
 import uk.gov.hmcts.reform.prl.services.AuthorisationService;
 import uk.gov.hmcts.reform.prl.services.ExitAwaitingInformationService;
-import uk.gov.hmcts.reform.prl.services.FeatureToggleService;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -62,13 +61,9 @@ public class ExitAwaitingInformationControllerIntegrationTest {
     @MockBean
     private ExitAwaitingInformationService exitAwaitingInformationService;
 
-    @MockBean
-    private FeatureToggleService featureToggleService;
-
     @Before
     public void setUp() {
         mockMvc = webAppContextSetup(webApplicationContext).build();
-        when(featureToggleService.isExitAwaitingInformationEnabled()).thenReturn(true);
     }
 
     @Test
