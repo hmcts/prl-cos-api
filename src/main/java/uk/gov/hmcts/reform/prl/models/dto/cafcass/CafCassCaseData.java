@@ -786,4 +786,12 @@ public class CafCassCaseData {
 
     private List<uk.gov.hmcts.reform.prl.models.Element<ServedApplicationDetails>> finalServedApplicationDetailsList;
     private List<uk.gov.hmcts.reform.prl.models.Element<AdditionalOrderDocument>> additionalOrderDocuments;
+
+    private YesOrNo newAllegationsOfHarmYesNo;
+    private YesOrNo newAllegationsOfHarmDomesticAbuseYesNo;
+    private YesOrNo newAllegationsOfHarmChildAbductionYesNo;
+    private YesOrNo newAllegationsOfHarmChildAbuseYesNo;
+    private YesOrNo newAllegationsOfHarmSubstanceAbuseYesNo;
+    private YesOrNo newAllegationsOfHarmOtherConcerns;
+
 }
