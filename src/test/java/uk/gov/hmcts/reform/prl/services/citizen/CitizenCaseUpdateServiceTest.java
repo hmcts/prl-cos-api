@@ -3,17 +3,19 @@ package uk.gov.hmcts.reform.prl.services.citizen;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import javassist.NotFoundException;
-import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.ccd.client.model.EventRequestData;
 import uk.gov.hmcts.reform.ccd.client.model.StartEventResponse;
@@ -37,7 +39,6 @@ import uk.gov.hmcts.reform.prl.models.complextypes.WithdrawApplication;
 import uk.gov.hmcts.reform.prl.models.complextypes.serviceofapplication.ConfidentialCheckFailed;
 import uk.gov.hmcts.reform.prl.models.complextypes.serviceofapplication.SoaPack;
 import uk.gov.hmcts.reform.prl.models.complextypes.uploadadditionalapplication.AdditionalApplicationsBundle;
-import uk.gov.hmcts.reform.prl.models.court.Court;
 import uk.gov.hmcts.reform.prl.models.court.CourtVenue;
 import uk.gov.hmcts.reform.prl.models.documents.Document;
 import uk.gov.hmcts.reform.prl.models.documents.DocumentResponse;
@@ -72,7 +73,7 @@ import static uk.gov.hmcts.reform.prl.enums.CaseEvent.CITIZEN_CASE_CREATE;
 import static uk.gov.hmcts.reform.prl.utils.ElementUtils.element;
 import static uk.gov.hmcts.reform.prl.utils.ElementUtils.wrapElements;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class CitizenCaseUpdateServiceTest {
 
     @InjectMocks
@@ -123,7 +124,7 @@ public class CitizenCaseUpdateServiceTest {
     public static final String eventId = "confirmYourDetails";
     private static PartyDetails partyDetails;
 
-    @Before
+    @BeforeEach
     public void setup() {
         caseData = CaseData.builder()
             .id(12345L)
@@ -323,11 +324,8 @@ public class CitizenCaseUpdateServiceTest {
         when(objectMapper.convertValue(any(CaseData.class), eq(Map.class))).thenReturn(caseDetails1);
         when(partyLevelCaseFlagsService.generateAndStoreCaseFlags(String.valueOf(12345L)))
             .thenReturn(CaseDetails.builder().id(12345L).build());
-        ImmutablePair<CourtVenue, Court> courtCourtVenueMap = new ImmutablePair<>(
-            CourtVenue.builder().courtEpimmsId("123").build(),
-            Court.builder().courtName("Test court").build()
-        );
-        when(courtLocatorService.getC100NearestFamilyCourtAndVenue(any(CaseData.class))).thenReturn(courtCourtVenueMap);
+        CourtVenue courtVenue = CourtVenue.builder().courtEpimmsId("123").siteName("Test court").build();
+        when(courtLocatorService.getNearestFamilyCourt(any(CaseData.class))).thenReturn(courtVenue);
         Assert.assertNotNull(citizenCaseUpdateService.submitCitizenC100Application(
             authToken,
             String.valueOf(caseId),
@@ -336,8 +334,10 @@ public class CitizenCaseUpdateServiceTest {
         ));
     }
 
-    @Test
-    public void testSubmitApplicationNoCourtName() throws IOException, NotFoundException {
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = " \t ")
+    public void testSubmitApplicationNoCourtName(String siteName) throws IOException, NotFoundException {
         C100RebuildData c100RebuildData = getC100RebuildData();
         partyDetails = PartyDetails.builder().build();
         caseData = caseData.toBuilder()
@@ -375,18 +375,21 @@ public class CitizenCaseUpdateServiceTest {
         when(objectMapper.convertValue(any(CaseData.class), eq(Map.class))).thenReturn(caseDetails1);
         when(partyLevelCaseFlagsService.generateAndStoreCaseFlags(String.valueOf(12345L)))
             .thenReturn(CaseDetails.builder().id(12345L).build());
-        ImmutablePair<CourtVenue, Court> courtCourtVenueMap = new ImmutablePair<>(
-            CourtVenue.builder().courtEpimmsId("123").build(),
-            null
-        );
+        CourtVenue courtVenue = CourtVenue.builder().courtEpimmsId("123")
+            .siteName(siteName).courtName("Formal Court Name").build();
+        when(courtLocatorService.getNearestFamilyCourt(any(CaseData.class))).thenReturn(courtVenue);
 
-        when(courtLocatorService.getC100NearestFamilyCourtAndVenue(any(CaseData.class))).thenReturn(courtCourtVenueMap);
         Assert.assertNotNull(citizenCaseUpdateService.submitCitizenC100Application(
             authToken,
             String.valueOf(caseId),
             "citizenSaveC100DraftInternal",
             caseData
         ));
+
+        ArgumentCaptor<CaseData> courtDataCaptor = ArgumentCaptor.forClass(CaseData.class);
+        verify(citizenPartyDetailsMapper).buildUpdatedCaseData(courtDataCaptor.capture(), eq(c100RebuildData));
+        Assert.assertEquals("No Court Fetched", courtDataCaptor.getValue().getCourtName());
+        Assert.assertNull(courtDataCaptor.getValue().getCourtId());
     }
 
     @Test
@@ -537,12 +540,9 @@ public class CitizenCaseUpdateServiceTest {
             .thenReturn(caseDetailsMap);
         when(partyLevelCaseFlagsService.generateAndStoreCaseFlags(anyString()))
             .thenReturn(CaseDetails.builder().id(12345L).build());
-        ImmutablePair<CourtVenue, Court> courtCourtVenueMap = new ImmutablePair<>(
-            CourtVenue.builder().courtEpimmsId("123").build(),
-            Court.builder().courtName("Test court").build()
-        );
+        CourtVenue courtVenue = CourtVenue.builder().courtEpimmsId("123").siteName("Test court").build();
 
-        when(courtLocatorService.getC100NearestFamilyCourtAndVenue(any(CaseData.class))).thenReturn(courtCourtVenueMap);
+        when(courtLocatorService.getNearestFamilyCourt(any(CaseData.class))).thenReturn(courtVenue);
 
         when(allTabService.submitUpdateForSpecificUserEvent(
             any(), any(), any(), any(), any(), any()
@@ -604,12 +604,9 @@ public class CitizenCaseUpdateServiceTest {
                 UserDetails.builder().build()
             );
 
-        ImmutablePair<CourtVenue, Court> courtCourtVenueMap = new ImmutablePair<>(
-            CourtVenue.builder().courtEpimmsId("123").build(),
-            Court.builder().build()
-        );
+        CourtVenue courtVenue = CourtVenue.builder().courtEpimmsId("123").siteName("Test court").build();
 
-        when(courtLocatorService.getC100NearestFamilyCourtAndVenue(any(CaseData.class))).thenReturn(courtCourtVenueMap);
+        when(courtLocatorService.getNearestFamilyCourt(any(CaseData.class))).thenReturn(courtVenue);
 
         when(citizenPartyDetailsMapper.buildUpdatedCaseData(any(), any()))
             .thenReturn(caseData);
