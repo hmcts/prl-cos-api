@@ -35,7 +35,6 @@ import uk.gov.hmcts.reform.prl.services.SystemUserService;
 import uk.gov.hmcts.reform.prl.services.barrister.BarristerRemoveService;
 import uk.gov.hmcts.reform.prl.services.caseflags.PartyLevelCaseFlagsService;
 import uk.gov.hmcts.reform.prl.utils.BarristerHelper;
-import uk.gov.hmcts.reform.prl.utils.MaskEmail;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -67,7 +66,6 @@ public class CaseAssignmentService {
     private final AuthTokenGenerator tokenGenerator;
     private final OrganisationService organisationService;
     private final RoleAssignmentService roleAssignmentService;
-    private final MaskEmail maskEmail;
     private final ObjectMapper objectMapper;
     private final FeatureToggleService featureToggleService;
     private final BarristerHelper barristerHelper;
@@ -243,9 +241,8 @@ public class CaseAssignmentService {
                 },
                 () -> {
                     log.error(
-                        "Case id {}: Barrister {} is not registered with the selected organisation {}",
+                        "Case id {}: Barrister is not registered with the selected organisation {}",
                         caseData.getId(),
-                        maskEmail.mask(allocatedBarrister.getBarristerEmail()),
                         allocatedBarrister.getBarristerOrg().getOrganisationID()
                     );
 
@@ -270,8 +267,9 @@ public class CaseAssignmentService {
                 },
                 () -> {
                     log.error(
-                        "Barrister {} is not associated with the case {}",
-                        maskEmail.mask(selectedParty.getBarrister().getBarristerEmail()),
+                        "Barrister with IDAM ID {} and role {} is not associated with case {}",
+                        selectedParty.getBarrister().getBarristerId(),
+                        selectedParty.getBarrister().getBarristerRole(),
                         caseData.getId()
                     );
                     errorList.add("Barrister is not associated with the case");

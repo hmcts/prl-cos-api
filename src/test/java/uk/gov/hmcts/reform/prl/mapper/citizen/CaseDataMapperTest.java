@@ -1,6 +1,7 @@
 package uk.gov.hmcts.reform.prl.mapper.citizen;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.datatype.jsr310.JSR310Module;
 import org.junit.Test;
 import org.junit.jupiter.api.BeforeEach;
@@ -276,6 +277,27 @@ class CaseDataMapperTest {
         //Then
         assertNotNull(updatedCaseData);
         assertNotNull(updatedCaseData.getRespondents());
+    }
+
+    @org.junit.jupiter.api.Test
+    void shouldKeepRespondentWhenApproximateDateOfBirthIsInvalid() throws IOException {
+        ObjectNode respondentDetails = (ObjectNode) mapper.readTree(TestUtil.readFileFrom("classpath:c100-rebuild/resp1.json"));
+        ObjectNode personalDetails = (ObjectNode) respondentDetails.at("/resp_Respondents/0/personalDetails");
+        personalDetails.remove("dateOfBirth");
+        ObjectNode approximateDate = (ObjectNode) personalDetails.get("approxDateOfBirth");
+        approximateDate.put("month", "13");
+        CaseData caseWithInvalidDate = caseData.toBuilder()
+            .c100RebuildData(caseData.getC100RebuildData().toBuilder()
+                                 .c100RebuildRespondentDetails(respondentDetails.toString())
+                                 .build())
+            .build();
+
+        CaseData updatedCaseData = caseDataMapper.buildUpdatedCaseData(caseWithInvalidDate);
+
+        assertThat(updatedCaseData.getRespondents()).singleElement().satisfies(respondent -> {
+            assertThat(respondent.getValue().getDateOfBirth()).isNull();
+            assertThat(respondent.getValue().getIsDateOfBirthKnown()).isEqualTo(YesOrNo.No);
+        });
     }
 
     @Test
