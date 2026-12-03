@@ -8516,7 +8516,16 @@ class ManageOrderServiceTest {
             .manageOrdersOptions(ManageOrdersOptionsEnum.createAnOrder)
             .createSelectOrderOptions(CreateSelectOrderOptionsEnum.standardDirectionsOrder)
             .selectTypeOfOrder(SelectTypeOfOrderEnum.finl)
-            .manageOrders(manageOrders)
+            .manageOrders(ManageOrders.builder()
+                              .withdrawnOrRefusedOrder(WithDrawTypeOfOrderEnum.withdrawnApplication)
+                              .isCaseWithdrawn(No)
+                              .wasRespondentRepresented(YesOrNo.No)
+                              .didCourtExplainTermsOfOrder("Yes they did")
+                              .didRespondentAttend(YesOrNo.Yes)
+                              .childOption(
+                                  dynamicMultiSelectList
+                              )
+                              .build())
             .build();
         Map<String, Object> caseDataMap = caseData.toMap(new ObjectMapper());
         uk.gov.hmcts.reform.ccd.client.model.CaseDetails caseDetails = uk.gov.hmcts.reform.ccd.client.model.CaseDetails.builder()
