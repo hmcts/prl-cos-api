@@ -1,5 +1,7 @@
 package uk.gov.hmcts.reform.prl.services.manageorders;
 
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.prl.models.DraftOrder;
 
@@ -8,6 +10,7 @@ import java.util.Map;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.*;
 
 @Service
+@RequiredArgsConstructor
 public class ManageOrdersRepresentationAndAttendanceService {
 
     private boolean shouldPopulateDidCourtExplainTermsOfOrder(DraftOrder selectedOrder) {
@@ -21,7 +24,11 @@ public class ManageOrdersRepresentationAndAttendanceService {
             caseDataMap.put(DID_RESPONDENT_ATTEND, selectedOrder.getDidRespondentAttend());
             caseDataMap.put(WAS_RESPONDENT_REPRESENTED, selectedOrder.getWasRespondentRepresented());
             if (shouldPopulateDidCourtExplainTermsOfOrder(selectedOrder)) {
-                caseDataMap.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, selectedOrder.getDidCourtExplainTermsOfOrder());
+                if (selectedOrder.getDidCourtExplainTermsOfOrder() == null || selectedOrder.getDidCourtExplainTermsOfOrder().isEmpty()) {
+                    caseDataMap.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT);
+                } else {
+                    caseDataMap.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, selectedOrder.getDidCourtExplainTermsOfOrder());
+                }
             }
         }
     }

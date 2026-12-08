@@ -1134,6 +1134,8 @@ public class PrlAppsConstants {
     public static final String DID_COURT_EXPLAIN_TERMS_OF_ORDER = "didCourtExplainTermsOfOrder";
     public static final String WAS_RESPONDENT_REPRESENTED = "wasRespondentRepresented";
     public static final String DID_RESPONDENT_ATTEND = "didRespondentAttend";
-    public static final String DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT = "The court explained the terms of the order to the respondent."
-        + "\n The court was satisfied that the respondent understood the terms of the order.";
+    public static final String DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT = """
+        The court explained the terms of the order to the respondent.
+
+        The court was satisfied that the respondent understood the terms of the order.""";
 }
