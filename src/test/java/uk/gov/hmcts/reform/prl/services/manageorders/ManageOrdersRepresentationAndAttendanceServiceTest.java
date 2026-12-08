@@ -72,7 +72,7 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
     void testPrePopulateCaseDataForRepresentationAndAttendanceCourt() {
 
         CaseData caseData = CaseData.builder().manageOrders(
-        ManageOrders.builder()
+            ManageOrders.builder()
             .didRespondentAttend(null)
             .wasRespondentRepresented(null)
             .build()
