@@ -71,12 +71,12 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
     @Test
     void testPrePopulateCaseDataForRepresentationAndAttendanceCourt() {
 
-        CaseData caseData = CaseData.builder().manageOrders(
-            ManageOrders.builder()
-            .didRespondentAttend(null)
-            .wasRespondentRepresented(null)
-            .build()
-        ).build();
+        CaseData caseData =
+            CaseData.builder()
+                .manageOrders(ManageOrders.builder().build())
+                .createSelectOrderOptions(CreateSelectOrderOptionsEnum.nonMolestation)
+                .caseTypeOfApplication("FL401")
+                .build();
 
         Map<String, Object> caseDataMap = new HashMap<>();
         manageOrdersRepresentationAndAttendanceService.prePopulateDidCourtExplainTermsOfOrderWithDefaultText(caseData, caseDataMap);
@@ -87,15 +87,44 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
     }
 
     @Test
-    void testPrePopulateCaseDataForRepresentationAndAttendanceCourtNull() {
+    void testPrePopulateCaseDataForRepresentationAndAttendanceCourtNullForC100() {
 
         CaseData caseData =
-            CaseData.builder().manageOrders(
-                ManageOrders.builder()
-                .didRespondentAttend(YesOrNo.Yes)
-                .wasRespondentRepresented(YesOrNo.No)
-                .build()
-            ).build();
+            CaseData.builder()
+                .manageOrders(ManageOrders.builder().build())
+                .createSelectOrderOptions(CreateSelectOrderOptionsEnum.nonMolestation)
+                .caseTypeOfApplication("C100")
+                .build();
+
+        Map<String, Object> caseDataMap = new HashMap<>();
+        manageOrdersRepresentationAndAttendanceService.prePopulateDidCourtExplainTermsOfOrderWithDefaultText(caseData, caseDataMap);
+        Assertions.assertNull(caseDataMap.get("didCourtExplainTermsOfOrder"));
+    }
+
+    @Test
+    void testPrePopulateCaseDataForRepresentationAndAttendanceCourtNullForOccupationOrder() {
+
+        CaseData caseData =
+            CaseData.builder()
+                .manageOrders(ManageOrders.builder().build())
+                .createSelectOrderOptions(CreateSelectOrderOptionsEnum.occupation)
+                .caseTypeOfApplication("FL401")
+                .build();
+
+        Map<String, Object> caseDataMap = new HashMap<>();
+        manageOrdersRepresentationAndAttendanceService.prePopulateDidCourtExplainTermsOfOrderWithDefaultText(caseData, caseDataMap);
+        Assertions.assertNull(caseDataMap.get("didCourtExplainTermsOfOrder"));
+    }
+
+    @Test
+    void testPrePopulateCaseDataForRepresentationAndAttendanceCourtNullForNullCreateSelectOrderOptions() {
+
+        CaseData caseData =
+            CaseData.builder()
+                .manageOrders(ManageOrders.builder().build())
+                .createSelectOrderOptions(null)
+                .caseTypeOfApplication("FL401")
+                .build();
 
         Map<String, Object> caseDataMap = new HashMap<>();
         manageOrdersRepresentationAndAttendanceService.prePopulateDidCourtExplainTermsOfOrderWithDefaultText(caseData, caseDataMap);

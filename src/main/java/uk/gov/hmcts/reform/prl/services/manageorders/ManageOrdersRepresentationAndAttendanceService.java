@@ -10,6 +10,7 @@ import java.util.Map;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DID_COURT_EXPLAIN_TERMS_OF_ORDER;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DID_RESPONDENT_ATTEND;
+import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.FL401_CASE_TYPE;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.WAS_RESPONDENT_REPRESENTED;
 
 @Service
@@ -34,8 +35,9 @@ public class ManageOrdersRepresentationAndAttendanceService {
 
     public void prePopulateDidCourtExplainTermsOfOrderWithDefaultText(CaseData caseData, Map<String, Object> caseDataUpdated) {
 
-        if (caseData.getManageOrders() != null && (caseData.getManageOrders().getDidRespondentAttend() == null
-            && caseData.getManageOrders().getWasRespondentRepresented() == null)) {
+        if (caseData.getManageOrders() != null && caseData.getCaseTypeOfApplication().equalsIgnoreCase(FL401_CASE_TYPE)
+            && caseData.getCreateSelectOrderOptions() != null &&
+            caseData.getCreateSelectOrderOptions().getDisplayedValue().equalsIgnoreCase("Non-molestation order (FL404A)")) {
             caseDataUpdated.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT);
         }
     }
