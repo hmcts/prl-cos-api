@@ -143,7 +143,7 @@ permissions and event layouts are preserved. Callback hosts and the upstream
 `DO_NOT_SHOW`, matching the deployed AAT conditions.
 Generation writes an ignored spreadsheet under
 `prl-ccd-definitions/build/exception-record/`. AAT and production generation are
-unchanged. See `docs/exception-records.md` in `prl-ccd-definitions`.
+unchanged. See [Exception records](exception-records.md).
 
 The pinned orchestrator digest was checked against the running production
 deployment on 4 December 2026:
