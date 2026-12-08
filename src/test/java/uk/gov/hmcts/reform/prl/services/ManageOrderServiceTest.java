@@ -120,6 +120,7 @@ import uk.gov.hmcts.reform.prl.models.wa.AdditionalProperties;
 import uk.gov.hmcts.reform.prl.services.dynamicmultiselectlist.DynamicMultiSelectListService;
 import uk.gov.hmcts.reform.prl.services.hearings.HearingService;
 import uk.gov.hmcts.reform.prl.services.localauthority.RemoveLocalAuthoritySolicitorService;
+import uk.gov.hmcts.reform.prl.services.manageorders.ManageOrdersRepresentationAndAttendanceService;
 import uk.gov.hmcts.reform.prl.services.tab.alltabs.AllTabServiceImpl;
 import uk.gov.hmcts.reform.prl.services.time.Time;
 import uk.gov.hmcts.reform.prl.services.validators.LegalAdviserChecker;
@@ -215,6 +216,9 @@ class ManageOrderServiceTest {
 
     @Mock
     private LegalAdviserChecker legalAdviserChecker;
+
+    @Mock
+    ManageOrdersRepresentationAndAttendanceService manageOrdersRepresentationAndAttendanceService;
 
     @Mock
     private WelshCourtEmail welshCourtEmail;

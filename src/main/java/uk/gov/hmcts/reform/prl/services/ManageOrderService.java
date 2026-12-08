@@ -99,6 +99,7 @@ import uk.gov.hmcts.reform.prl.models.wa.WaMapper;
 import uk.gov.hmcts.reform.prl.services.dynamicmultiselectlist.DynamicMultiSelectListService;
 import uk.gov.hmcts.reform.prl.services.hearings.HearingService;
 import uk.gov.hmcts.reform.prl.services.localauthority.RemoveLocalAuthoritySolicitorService;
+import uk.gov.hmcts.reform.prl.services.manageorders.ManageOrdersRepresentationAndAttendanceService;
 import uk.gov.hmcts.reform.prl.services.tab.alltabs.AllTabServiceImpl;
 import uk.gov.hmcts.reform.prl.services.time.Time;
 import uk.gov.hmcts.reform.prl.services.validators.LegalAdviserChecker;
@@ -148,8 +149,6 @@ import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.CUSTOM_C43_ORDE
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.CUSTOM_ORDER_NAME_OPTION;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DATE_TIME_PATTERN;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DA_ORDER_FOR_CA_CASE;
-import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DID_COURT_EXPLAIN_TERMS_OF_ORDER;
-import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DIO_CASEREVIEW_HEARING_DETAILS;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DIO_FHDRA_HEARING_DETAILS;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DIO_PERMISSION_HEARING_DETAILS;
@@ -738,6 +737,7 @@ public class ManageOrderService {
     private final AllTabServiceImpl allTabService;
     private final TaskUtils taskUtils;
     private final LegalAdviserChecker legalAdviserChecker;
+    private final ManageOrdersRepresentationAndAttendanceService manageOrdersRepresentationAndAttendanceService;
 
     public boolean isSaveAsDraft(CaseData caseData) {
         return isNotEmpty(caseData.getServeOrderData()) && No.equals(
@@ -3805,7 +3805,7 @@ public class ManageOrderService {
         //common fields
         updateOrderDetails(authorisation, caseData, caseDataUpdated, language);
 
-        updateDidCourtExplainTermsOfOrder(caseData, caseDataUpdated);
+        manageOrdersRepresentationAndAttendanceService.prePopulateDidCourtExplainTermsOfOrderWithDefaultText(caseData, caseDataUpdated);
 
         WaMapper waMapper = getWaMapper(clientContext);
         Optional<Long> taskHearingId = ofNullable(waMapper)
@@ -3954,12 +3954,6 @@ public class ManageOrderService {
         }
     }
 
-    private void updateDidCourtExplainTermsOfOrder(CaseData caseData, Map<String, Object> caseDataUpdated) {
-        if (caseData.getManageOrders() != null && (caseData.getManageOrders().getDidRespondentAttend() == null
-            || caseData.getManageOrders().getWasRespondentRepresented() == null)) {
-            caseDataUpdated.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT);
-        }
-    }
 
     private void updateOrderDetails(String authorisation,
                                     CaseData caseData,

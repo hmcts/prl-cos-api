@@ -1,9 +1,9 @@
 package uk.gov.hmcts.reform.prl.services.manageorders;
 
-import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.prl.models.DraftOrder;
+import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
 
 import java.util.Map;
 
@@ -24,12 +24,17 @@ public class ManageOrdersRepresentationAndAttendanceService {
             caseDataMap.put(DID_RESPONDENT_ATTEND, selectedOrder.getDidRespondentAttend());
             caseDataMap.put(WAS_RESPONDENT_REPRESENTED, selectedOrder.getWasRespondentRepresented());
             if (shouldPopulateDidCourtExplainTermsOfOrder(selectedOrder)) {
-                if (selectedOrder.getDidCourtExplainTermsOfOrder() == null || selectedOrder.getDidCourtExplainTermsOfOrder().isEmpty()) {
-                    caseDataMap.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT);
-                } else {
-                    caseDataMap.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, selectedOrder.getDidCourtExplainTermsOfOrder());
-                }
+                caseDataMap.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, selectedOrder.getDidCourtExplainTermsOfOrder());
             }
         }
     }
+
+    public void prePopulateDidCourtExplainTermsOfOrderWithDefaultText(CaseData caseData, Map<String, Object> caseDataUpdated) {
+
+        if (caseData.getManageOrders() != null && (caseData.getManageOrders().getDidRespondentAttend() == null
+            || caseData.getManageOrders().getWasRespondentRepresented() == null)) {
+            caseDataUpdated.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT);
+        }
+    }
+
 }
