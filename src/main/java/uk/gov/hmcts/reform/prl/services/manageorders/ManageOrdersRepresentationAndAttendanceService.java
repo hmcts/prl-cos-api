@@ -36,8 +36,8 @@ public class ManageOrdersRepresentationAndAttendanceService {
     public void prePopulateDidCourtExplainTermsOfOrderWithDefaultText(CaseData caseData, Map<String, Object> caseDataUpdated) {
 
         if (caseData.getManageOrders() != null && caseData.getCaseTypeOfApplication().equalsIgnoreCase(FL401_CASE_TYPE)
-            && caseData.getCreateSelectOrderOptions() != null &&
-            caseData.getCreateSelectOrderOptions().getDisplayedValue().equalsIgnoreCase("Non-molestation order (FL404A)")) {
+            && caseData.getCreateSelectOrderOptions() != null
+            && caseData.getCreateSelectOrderOptions().getDisplayedValue().equalsIgnoreCase("Non-molestation order (FL404A)")) {
             caseDataUpdated.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT);
         }
     }
