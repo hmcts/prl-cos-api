@@ -89,12 +89,13 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
     @Test
     void testPrePopulateCaseDataForRepresentationAndAttendanceCourtNull() {
 
-        CaseData caseData = CaseData.builder().manageOrders(
-            ManageOrders.builder()
+        CaseData caseData =
+            CaseData.builder().manageOrders(
+                ManageOrders.builder()
                 .didRespondentAttend(YesOrNo.Yes)
                 .wasRespondentRepresented(YesOrNo.No)
                 .build()
-        ).build();
+            ).build();
 
         Map<String, Object> caseDataMap = new HashMap<>();
         manageOrdersRepresentationAndAttendanceService.prePopulateDidCourtExplainTermsOfOrderWithDefaultText(caseData, caseDataMap);
