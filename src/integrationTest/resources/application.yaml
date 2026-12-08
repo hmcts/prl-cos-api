@@ -829,6 +829,7 @@ hearing_component:
   hearingStatusesToFilter: COMPLETED, AWAITING_ACTUALS
   api:
     feign-url: ${HMC_HEARING_API_BASEURL:http://hmc-cft-hearing-service-aat.service.core-compute-aat.internal}
+    case-data-url: ${HMC_CORE_CASE_DATA_API_URL:http://ccd-data-store-api-aat.service.core-compute-aat.internal}
     deployment-id: ${HMC_DEPLOYMENT_ID:}
 
 refdata:

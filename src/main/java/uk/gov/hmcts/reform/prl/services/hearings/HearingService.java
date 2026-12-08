@@ -78,25 +78,19 @@ public class HearingService {
     @Value("${hearing_component.api.deployment-id:#{null}}")
     private String hmctsDeploymentId;
 
+    @Value("${hearing_component.api.case-data-url:#{null}}")
+    private String dataStoreUrl;
+
     @Value("${amRoleAssignment.api.url:#{null}}")
     private String roleAssignmentUrl;
 
-    @Value("${core_case_data.api.url:#{null}}")
-    private String dataStoreUrl;
-
     public Hearings getHearings(String userToken, String caseReferenceNumber) {
-
-        Hearings hearings = null;
+        Hearings hearings;
         try {
-
             final String hmcUserToken = systemUserService.getHmcUserToken();
             String s2sToken = authTokenGenerator.generate();
 
-            log.info(
-                "Calling HMC getHearingDetails - "
-                    + "caseReferenceNumber={}",
-                caseReferenceNumber
-            );
+            log.info("Calling HMC {}/hearings/{}", dataStoreUrl, caseReferenceNumber);
 
             hearings = hmcHearingApiClient.getHearingDetails(
                 hmcUserToken,
@@ -106,10 +100,7 @@ public class HearingService {
                 roleAssignmentUrl,
                 caseReferenceNumber
             );
-            log.info(
-                "DIRECT_HMC_CALL_SUCCESS - new direct HMC hearing call succeeded for caseReferenceNumber={}",
-                caseReferenceNumber
-            );
+
             integrateVenueAndJudgeDetails(hearings);
             if (hearings != null) {
                 log.info(
@@ -149,7 +140,7 @@ public class HearingService {
 
             if (caseNotFound) {
                 log.info(
-                    "HMC reports no hearings for case {} (status={}). Returning empty hearings.",
+                    "HMC reports case {} could not be found (status={}). Returning empty hearings.",
                     caseReferenceNumber, e.status()
                 );
                 return Hearings.hearingsWith()
