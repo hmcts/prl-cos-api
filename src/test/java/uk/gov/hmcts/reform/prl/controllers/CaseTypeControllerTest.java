@@ -56,7 +56,7 @@ public class CaseTypeControllerTest {
 
         when(authorisationService.isAuthorized(any(), any())).thenReturn(true);
         when(objectMapper.convertValue(caseDataMap, CaseData.class)).thenReturn(caseData);
-        when(injectedCaseDataResponseService.getInjectedCallbackResponse(caseData)).thenReturn(getCaseCallbackResponse);
+        when(injectedCaseDataResponseService.getInjectedCallbackResponse(AUTH_TOKEN, caseData)).thenReturn(getCaseCallbackResponse);
 
         GetCaseCallbackResponse response = caseTypeController.injectCaseMetadata(AUTH_TOKEN, S2S_TOKEN, callbackRequest);
 

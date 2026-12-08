@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.ccd.client.model.GetCaseCallbackResponse;
 import uk.gov.hmcts.reform.ccd.client.model.metadatafields.CaseViewField;
 import uk.gov.hmcts.reform.ccd.client.model.metadatafields.definition.FieldTypeDefinition;
+import uk.gov.hmcts.reform.prl.enums.Roles;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
 
 import java.util.ArrayList;
@@ -17,12 +18,13 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InjectedCaseDataResponseService {
     private final FormattedTitleDisplayService formattedTitleDisplayService;
+    private final UserService userService;
     public static final String INJECTED_FIELD_ID_CASE_DETAILS_TITLE = "injectedCaseDetailsTitle";
     public static final String FIELD_TYPE_TEXT = "Text";
     public static final String FIELD_TYPE_TEXT_ID = "Text";
 
-    public GetCaseCallbackResponse getInjectedCallbackResponse(CaseData caseData) {
-        String extendedCaseDetails = getInjectedCaseDetailsTitle(caseData);
+    public GetCaseCallbackResponse getInjectedCallbackResponse(String authorisation, CaseData caseData) {
+        String extendedCaseDetails = getInjectedCaseDetailsTitle(authorisation, caseData);
 
         CaseViewField caseViewField = getNewCaseField(INJECTED_FIELD_ID_CASE_DETAILS_TITLE, extendedCaseDetails);
         List<CaseViewField> caseViewFields = new ArrayList<>();
@@ -47,15 +49,23 @@ public class InjectedCaseDataResponseService {
         return caseViewField;
     }
 
-    private String getInjectedCaseDetailsTitle(CaseData caseData) {
+    private String getInjectedCaseDetailsTitle(String authorisation, CaseData caseData) {
+        String caseName = isSolicitor(authorisation)
+            ? caseData.getApplicantCaseName()
+            : caseData.getCaseNameHmctsInternal();
         String injectedCaseDetailsTitle = formattedTitleDisplayService.getFormattedTitleDisplay(
             caseData.getApplicantCaseName(),
-            caseData.getCaseNameHmctsInternal(),
+            caseName,
             caseData.getFamilymanCaseNumber(),
             caseData.getId(),
             caseData.getIssueDate()
         );
         log.info("injectedCaseDetailsTitle:{}", injectedCaseDetailsTitle);
         return injectedCaseDetailsTitle;
+    }
+
+    private boolean isSolicitor(String authorisation) {
+        List<String> roles = userService.getUserDetails(authorisation).getRoles();
+        return roles.contains(Roles.SOLICITOR.getValue());
     }
 }

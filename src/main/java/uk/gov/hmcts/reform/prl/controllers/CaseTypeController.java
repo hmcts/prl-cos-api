@@ -49,7 +49,7 @@ public class CaseTypeController extends AbstractCallbackController {
             @RequestBody CallbackRequest callbackRequest) {
         if (authorisationService.isAuthorized(authorization, serviceAuthorization)) {
             CaseData caseData = getCaseData(callbackRequest.getCaseDetails());
-            return injectedCaseDataResponseService.getInjectedCallbackResponse(caseData);
+            return injectedCaseDataResponseService.getInjectedCallbackResponse(authorization, caseData);
         } else {
             throw (new RuntimeException(INVALID_CLIENT));
         }
