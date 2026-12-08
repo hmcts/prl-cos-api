@@ -1031,7 +1031,7 @@ public class DraftAnOrderService {
                 String.valueOf(selectedOrder.getOrderType()),
                 caseData) ? Yes : No);
         populateDraftOrderInformations(caseDataMap, selectedOrder);
-        manageOrdersRepresentationAndAttendanceService.populateCaseDataForRepresentationAndAttendance(caseDataMap, selectedOrder);
+        manageOrdersRepresentationAndAttendanceService.populateCaseDataForRepresentationAndAttendance(caseData, caseDataMap, selectedOrder);
         caseDataMap.put("c21OrderOptions", selectedOrder.getC21OrderOptions());
         caseDataMap.put("furtherDirectionsIfRequired", selectedOrder.getFurtherDirectionsIfRequired());
         caseDataMap.put("furtherInformationIfRequired", selectedOrder.getFurtherInformationIfRequired());
