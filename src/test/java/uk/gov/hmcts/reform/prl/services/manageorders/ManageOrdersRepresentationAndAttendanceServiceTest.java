@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import uk.gov.hmcts.reform.prl.enums.YesOrNo;
 import uk.gov.hmcts.reform.prl.enums.manageorders.CreateSelectOrderOptionsEnum;
 import uk.gov.hmcts.reform.prl.models.DraftOrder;
+import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
+import uk.gov.hmcts.reform.prl.models.dto.ccd.ManageOrders;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -23,7 +25,6 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
 
     @Test
     void testPopulateCaseDataForRepresentationAndAttendanceAllFieldsSet() {
-        // Add your test logic here
         DraftOrder selectedOrder = DraftOrder.builder()
             .orderType(CreateSelectOrderOptionsEnum.nonMolestation)
             .didRespondentAttend(YesOrNo.Yes)
@@ -40,7 +41,6 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
 
     @Test
     void testPopulateCaseDataForRepresentationAndAttendanceCourtDidNotExplainTermsOfOrder() {
-        // Add your test logic here
         DraftOrder selectedOrder = DraftOrder.builder()
             .orderType(CreateSelectOrderOptionsEnum.nonMolestation)
             .didRespondentAttend(YesOrNo.Yes)
@@ -57,7 +57,6 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
 
     @Test
     void testPopulateCaseDataForRepresentationAndAttendanceCourtNoFieldsSetForNonFL404ACase() {
-        // Add your test logic here
         DraftOrder selectedOrder = DraftOrder.builder()
             .orderType(CreateSelectOrderOptionsEnum.childArrangementsSpecificProhibitedOrder)
             .build();
@@ -66,6 +65,39 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
         manageOrdersRepresentationAndAttendanceService.populateCaseDataForRepresentationAndAttendance(caseDataMap, selectedOrder);
         Assertions.assertNull(caseDataMap.get("didRespondentAttend"));
         Assertions.assertNull(caseDataMap.get("wasRespondentRepresented"));
+        Assertions.assertNull(caseDataMap.get("didCourtExplainTermsOfOrder"));
+    }
+
+    @Test
+    void testPrePopulateCaseDataForRepresentationAndAttendanceCourt() {
+
+        CaseData caseData = CaseData.builder().manageOrders(
+        ManageOrders.builder()
+            .didRespondentAttend(null)
+            .wasRespondentRepresented(null)
+            .build()
+        ).build();
+
+        Map<String, Object> caseDataMap = new HashMap<>();
+        manageOrdersRepresentationAndAttendanceService.prePopulateDidCourtExplainTermsOfOrderWithDefaultText(caseData, caseDataMap);
+        Assertions.assertEquals(
+            DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT,
+            caseDataMap.get("didCourtExplainTermsOfOrder")
+        );
+    }
+
+    @Test
+    void testPrePopulateCaseDataForRepresentationAndAttendanceCourtNull() {
+
+        CaseData caseData = CaseData.builder().manageOrders(
+            ManageOrders.builder()
+                .didRespondentAttend(YesOrNo.Yes)
+                .wasRespondentRepresented(YesOrNo.No)
+                .build()
+        ).build();
+
+        Map<String, Object> caseDataMap = new HashMap<>();
+        manageOrdersRepresentationAndAttendanceService.prePopulateDidCourtExplainTermsOfOrderWithDefaultText(caseData, caseDataMap);
         Assertions.assertNull(caseDataMap.get("didCourtExplainTermsOfOrder"));
     }
 }

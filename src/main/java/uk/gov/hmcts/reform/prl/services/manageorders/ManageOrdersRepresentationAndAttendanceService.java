@@ -35,7 +35,7 @@ public class ManageOrdersRepresentationAndAttendanceService {
     public void prePopulateDidCourtExplainTermsOfOrderWithDefaultText(CaseData caseData, Map<String, Object> caseDataUpdated) {
 
         if (caseData.getManageOrders() != null && (caseData.getManageOrders().getDidRespondentAttend() == null
-            || caseData.getManageOrders().getWasRespondentRepresented() == null)) {
+            && caseData.getManageOrders().getWasRespondentRepresented() == null)) {
             caseDataUpdated.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT);
         }
     }
