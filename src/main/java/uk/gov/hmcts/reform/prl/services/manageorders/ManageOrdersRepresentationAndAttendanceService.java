@@ -3,6 +3,7 @@ package uk.gov.hmcts.reform.prl.services.manageorders;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.prl.models.DraftOrder;
+import uk.gov.hmcts.reform.prl.models.OtherDraftOrderDetails;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
 
 import java.util.Map;
@@ -24,15 +25,17 @@ public class ManageOrdersRepresentationAndAttendanceService {
             && selectedOrder.getWasRespondentRepresented().getDisplayedValue().equals("No");
     }
 
-    private boolean shouldPrePopulateDidCourtExplainTermsOfOrderForEditingOrder(CaseData caseData, DraftOrder selectedOrder){
-        if (!didRespondentAttendWithoutRepresentation(selectedOrder) && isCourtTermsOfOrderTextBoxEmpty(selectedOrder)){
-            if (selectedOrder.getOtherDetails() != null && selectedOrder.getOtherDetails().getReviewRequiredBy() != null
-                && (selectedOrder.getOtherDetails().getReviewRequiredBy().getDisplayedValue().equalsIgnoreCase(managerCheck.getDisplayedValue())
-                || selectedOrder.getOtherDetails().getReviewRequiredBy().getDisplayedValue().equalsIgnoreCase(judgeOrLegalAdvisorCheck.getDisplayedValue()))) {
+    private boolean shouldPrePopulateDidCourtExplainTermsOfOrderForEditingOrder(CaseData caseData, DraftOrder selectedOrder) {
+        if (!didRespondentAttendWithoutRepresentation(selectedOrder) && isCourtTermsOfOrderTextBoxEmpty(selectedOrder)) {
+            OtherDraftOrderDetails otherDetails = selectedOrder.getOtherDetails();
+            if (otherDetails != null && otherDetails.getReviewRequiredBy() != null
+                && (otherDetails.getReviewRequiredBy().getDisplayedValue().equalsIgnoreCase(managerCheck.getDisplayedValue())
+                || otherDetails.getReviewRequiredBy().getDisplayedValue().equalsIgnoreCase(judgeOrLegalAdvisorCheck.getDisplayedValue()))) {
                 return true;
-            } else
+            } else {
                 return caseData.getDoYouWantToEditTheOrder() != null && caseData.getDoYouWantToEditTheOrder().getDisplayedValue().equalsIgnoreCase(
                     "Yes");
+            }
         }
         return false;
     }
