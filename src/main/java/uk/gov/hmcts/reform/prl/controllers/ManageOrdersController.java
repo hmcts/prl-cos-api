@@ -686,9 +686,9 @@ public class ManageOrdersController {
     }
 
     private static void setIsWithdrawnRequestSent(CaseData caseData, Map<String, Object> caseDataUpdated) {
-        if ((No).equals(caseData.getManageOrders().getIsCaseWithdrawn())) {
+        if (No.equals(caseData.getManageOrders().getIsCaseWithdrawn())) {
             caseDataUpdated.put("isWithdrawRequestSent", "DisApproved");
-        } else {
+        } else if (Yes.equals(caseData.getManageOrders().getIsCaseWithdrawn())) {
             caseDataUpdated.put("isWithdrawRequestSent", "Approved");
         }
     }

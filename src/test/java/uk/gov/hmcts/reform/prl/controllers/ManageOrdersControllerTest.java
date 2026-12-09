@@ -4339,7 +4339,7 @@ public class ManageOrdersControllerTest {
     }
 
     @Test
-    public void saveOrderDetailsTest_createAnOrder_withoutServeOrder_shouldAddOrder() {
+    public void shouldAddOrderWhenNotServingAndNotWithdrawingCase() {
         // Test that createAnOrder without serving adds order in about-to-submit
 
         ManageOrders manageOrders = ManageOrders.builder()
@@ -4387,7 +4387,52 @@ public class ManageOrdersControllerTest {
         // When not serving, order must be added in about-to-submit
         verify(manageOrderService, times(1)).addOrderDetailsAndReturnReverseSortedList(any(), any(), any());
         assertNotNull(response);
+        assertThat(response.getData()).containsEntry("isWithdrawRequestSent", "DisApproved");
     }
+
+    @Test
+    public void shouldNotPopulateWithdrawnDetailsIfNoQuestionAsked() {
+        ServeOrderData serveOrderData = ServeOrderData.builder()
+            .doYouWantToServeOrder(No)  // Not serving - order not added in mid-event
+            .build();
+
+        CaseData caseDataWithServe = CaseData.builder()
+            .id(12345L)
+            .applicantCaseName("TestCaseName")
+            .caseTypeOfApplication("C100")
+            .manageOrders(ManageOrders.builder().build())
+            .manageOrdersOptions(ManageOrdersOptionsEnum.createAnOrder)
+            .createSelectOrderOptions(CreateSelectOrderOptionsEnum.blankOrderOrDirections)
+            .serveOrderData(serveOrderData)
+            .build();
+
+        Map<String, Object> stringObjectMap = caseDataWithServe.toMap(new ObjectMapper());
+
+        when(objectMapper.convertValue(stringObjectMap, CaseData.class)).thenReturn(caseDataWithServe);
+        when(manageOrderService.setChildOptionsIfOrderAboutAllChildrenYes(any())).thenReturn(caseDataWithServe);
+        when(authorisationService.isAuthorized(any(), any())).thenReturn(true);
+        when(userRoleService.getLoggedInUserType(anyString())).thenReturn(COURT_ADMIN.name());
+        when(hearingService.getHearings(any(), any())).thenReturn(Hearings.hearingsWith().build());
+        when(manageOrderService.addOrderDetailsAndReturnReverseSortedList(any(), any(), any()))
+            .thenReturn(new java.util.HashMap<>());
+
+        uk.gov.hmcts.reform.ccd.client.model.CallbackRequest callbackRequest = uk.gov.hmcts.reform.ccd.client.model
+            .CallbackRequest.builder()
+            .caseDetails(uk.gov.hmcts.reform.ccd.client.model.CaseDetails.builder()
+                             .id(12345L)
+                             .data(stringObjectMap)
+                             .build())
+            .build();
+
+        AboutToStartOrSubmitCallbackResponse response = manageOrdersController.saveOrderDetails(
+            authToken,
+            s2sToken,
+            callbackRequest
+        );
+
+        assertThat(response.getData().containsKey("isWithdrawRequestSent")).isFalse();
+    }
+
 
     @Test
     public void saveOrderDetailsTest_createCustomOrder_withoutServeOrder_shouldAddOrder() {
