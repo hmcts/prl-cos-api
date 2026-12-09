@@ -90,7 +90,7 @@ public class HearingService {
             final String hmcUserToken = systemUserService.getHmcUserToken();
             String s2sToken = authTokenGenerator.generate();
 
-            log.info("Calling HMC {}/hearings/{}", dataStoreUrl, caseReferenceNumber);
+            log.info("Calling HMC /hearings for case {} with CCD data store {}", caseReferenceNumber, dataStoreUrl);
 
             hearings = hmcHearingApiClient.getHearingDetails(
                 hmcUserToken,
