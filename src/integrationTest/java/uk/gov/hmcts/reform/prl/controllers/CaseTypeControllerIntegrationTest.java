@@ -16,8 +16,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.context.WebApplicationContext;
 import uk.gov.hmcts.reform.ccd.client.model.GetCaseCallbackResponse;
+import uk.gov.hmcts.reform.idam.client.models.UserDetails;
 import uk.gov.hmcts.reform.prl.ResourceLoader;
 import uk.gov.hmcts.reform.prl.services.AuthorisationService;
+import uk.gov.hmcts.reform.prl.services.UserService;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -50,6 +54,9 @@ public class CaseTypeControllerIntegrationTest {
     @MockBean
     AuthorisationService authorisationService;
 
+    @MockBean
+    UserService userService;
+
     @Before
     public void setUp() {
         this.mockMvc = webAppContextSetup(webApplicationContext).build();
@@ -58,9 +65,12 @@ public class CaseTypeControllerIntegrationTest {
     }
 
     @Test
-    public void testInjectCaseMetadata() throws Exception {
+    public void testInjectCaseMetadataForSolicitor() throws Exception {
         String url = "/case-type/inject-case-metadata";
         String jsonRequest = ResourceLoader.loadJson("requests/GetCaseCallbackRequest.json");
+
+        when(userService.getUserDetails(any()))
+            .thenReturn(UserDetails.builder().roles(List.of("caseworker-privatelaw-solicitor")).build());
 
         MvcResult mvcResult = mockMvc.perform(
                 post(url)
@@ -76,9 +86,33 @@ public class CaseTypeControllerIntegrationTest {
         GetCaseCallbackResponse getCaseCallbackResponse = objectMapper.readValue(contentAsString, GetCaseCallbackResponse.class);
 
         assertEquals(getCaseCallbackResponse.getMetadataFields().size(), 1);
-        assertEquals(getCaseCallbackResponse.getMetadataFields().getFirst().getFormattedValue(), "## John Doe Vs Mary Richards v2\n"
+        assertEquals(getCaseCallbackResponse.getMetadataFields().getFirst().getFormattedValue(), "## John Doe Vs Mary Richards\n"
             + " ## Casenumber: 1709204361187289");
-
     }
 
+    @Test
+    public void testInjectCaseMetadataForCaseworker() throws Exception {
+        String url = "/case-type/inject-case-metadata";
+        String jsonRequest = ResourceLoader.loadJson("requests/GetCaseCallbackRequest.json");
+
+        when(userService.getUserDetails(any()))
+            .thenReturn(UserDetails.builder().roles(List.of("caseworker-privatelaw")).build());
+
+        MvcResult mvcResult = mockMvc.perform(
+                post(url)
+                    .header(AUTHORISATION_HEADER, TEST_AUTH_TOKEN)
+                    .header(SERVICE_AUTHORIZATION_HEADER, TEST_SERVICE_AUTH_TOKEN)
+                    .accept(APPLICATION_JSON)
+                    .contentType(APPLICATION_JSON)
+                    .content(jsonRequest))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String contentAsString = mvcResult.getResponse().getContentAsString();
+        GetCaseCallbackResponse getCaseCallbackResponse = objectMapper.readValue(contentAsString, GetCaseCallbackResponse.class);
+
+        assertEquals(getCaseCallbackResponse.getMetadataFields().size(), 1);
+        assertEquals(getCaseCallbackResponse.getMetadataFields().getFirst().getFormattedValue(), "## SA26P12 - John Doe Vs Mary Richards\n"
+            + " ## Casenumber: 1709204361187289");
+    }
 }

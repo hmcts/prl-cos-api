@@ -4077,7 +4077,8 @@
           }
         }
       ],
-      "caseNameHmctsInternal": "John Doe Vs Mary Richards v2",
+      "applicantCaseName": "John Doe Vs Mary Richards",
+      "caseNameHmctsInternal": "SA26P12 - John Doe Vs Mary Richards",
       "newAllegationsOfHarmDomesticAbuseYesNo": "Yes",
       "caRespondentSolicitor2ExternalFlags": {
         "details": [
