@@ -1519,7 +1519,7 @@ public class ManageOrderService {
             .partiesAndRepresentation(caseData.getManageOrders().getPartiesAndRepresentation())
             .didRespondentAttend(caseData.getManageOrders().getDidRespondentAttend())
             .wasRespondentRepresented(caseData.getManageOrders().getWasRespondentRepresented())
-            .didCourtExplainTermsOfOrder(caseData.getManageOrders().getDidCourtExplainTermsOfOrder())
+            .termsOfOrderExplainedByCourt(caseData.getManageOrders().getTermsOfOrderExplainedByCourt())
             .recitalsOrPreamble(getRecitalsOrPreamble(caseData.getManageOrders().getRecitalsOrPreamble(),
                                                       caseData.getManageOrders().getRecitalsOrPreambleRtf()))
             .recitalsOrPreambleRtf(getRecitalsOrPreambleForRtf(caseData.getManageOrders().getRecitalsOrPreamble(),

@@ -8524,7 +8524,7 @@ class ManageOrderServiceTest {
                               .withdrawnOrRefusedOrder(WithDrawTypeOfOrderEnum.withdrawnApplication)
                               .isCaseWithdrawn(No)
                               .wasRespondentRepresented(YesOrNo.No)
-                              .didCourtExplainTermsOfOrder("Yes they did")
+                              .termsOfOrderExplainedByCourt("Yes they did")
                               .didRespondentAttend(YesOrNo.Yes)
                               .childOption(
                                   dynamicMultiSelectList

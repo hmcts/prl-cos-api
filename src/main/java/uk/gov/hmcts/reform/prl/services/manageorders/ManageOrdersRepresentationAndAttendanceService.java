@@ -41,8 +41,8 @@ public class ManageOrdersRepresentationAndAttendanceService {
     }
 
     private boolean isCourtTermsOfOrderTextBoxEmpty(DraftOrder selectedOrder) {
-        return selectedOrder.getDidCourtExplainTermsOfOrder() == null
-            || selectedOrder.getDidCourtExplainTermsOfOrder().isEmpty();
+        return selectedOrder.getTermsOfOrderExplainedByCourt() == null
+            || selectedOrder.getTermsOfOrderExplainedByCourt().isEmpty();
     }
 
     public void populateCaseDataForRepresentationAndAttendance(CaseData caseData, Map<String, Object> caseDataMap, DraftOrder selectedOrder) {
@@ -54,7 +54,7 @@ public class ManageOrdersRepresentationAndAttendanceService {
                 caseDataMap.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT);
             }
             if (didRespondentAttendWithoutRepresentation(selectedOrder)) {
-                caseDataMap.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, selectedOrder.getDidCourtExplainTermsOfOrder());
+                caseDataMap.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, selectedOrder.getTermsOfOrderExplainedByCourt());
             }
         }
     }

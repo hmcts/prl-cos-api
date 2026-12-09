@@ -69,8 +69,8 @@ public class DraftOrder {
     private final YesOrNo didRespondentAttend;
     @JsonProperty("wasRespondentRepresented")
     private final YesOrNo wasRespondentRepresented;
-    @JsonProperty("didCourtExplainTermsOfOrder")
-    private final String didCourtExplainTermsOfOrder;
+    @JsonProperty("termsOfOrderExplainedByCourt")
+    private final String termsOfOrderExplainedByCourt;
     @JsonProperty("penalNoticeNeeded")
     private final List<PenalNoticeOptionEnum> penalNoticeNeeded;
     @JsonProperty("penalNoticeRtf")

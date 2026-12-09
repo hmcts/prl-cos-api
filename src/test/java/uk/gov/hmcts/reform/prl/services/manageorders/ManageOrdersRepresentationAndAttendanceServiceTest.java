@@ -36,7 +36,7 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
             .orderType(CreateSelectOrderOptionsEnum.nonMolestation)
             .didRespondentAttend(YesOrNo.Yes)
             .wasRespondentRepresented(YesOrNo.No)
-            .didCourtExplainTermsOfOrder("The court explained the terms of the order to the respondent.")
+            .termsOfOrderExplainedByCourt("The court explained the terms of the order to the respondent.")
             .build();
 
         Map<String, Object> caseDataMap = new HashMap<>();
@@ -47,7 +47,7 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
         );
         Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get("didRespondentAttend"));
         Assertions.assertEquals(YesOrNo.No, caseDataMap.get("wasRespondentRepresented"));
-        Assertions.assertEquals("The court explained the terms of the order to the respondent.", caseDataMap.get("didCourtExplainTermsOfOrder"));
+        Assertions.assertEquals("The court explained the terms of the order to the respondent.", caseDataMap.get("termsOfOrderExplainedByCourt"));
     }
 
     @Test
@@ -62,7 +62,7 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
             .orderType(CreateSelectOrderOptionsEnum.nonMolestation)
             .didRespondentAttend(YesOrNo.Yes)
             .wasRespondentRepresented(YesOrNo.Yes)
-            .didCourtExplainTermsOfOrder(DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT)
+            .termsOfOrderExplainedByCourt(DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT)
             .build();
 
         Map<String, Object> caseDataMap = new HashMap<>();

@@ -1388,7 +1388,7 @@ public class DraftAnOrderService {
                 .partiesAndRepresentation(caseData.getManageOrders().getPartiesAndRepresentation())
                 .didRespondentAttend(caseData.getManageOrders().getDidRespondentAttend())
                 .wasRespondentRepresented(caseData.getManageOrders().getWasRespondentRepresented())
-                .didCourtExplainTermsOfOrder(caseData.getManageOrders().getDidCourtExplainTermsOfOrder())
+                .termsOfOrderExplainedByCourt(caseData.getManageOrders().getTermsOfOrderExplainedByCourt())
                 .orderDirections(caseData.getManageOrders().getOrderDirections())
                 .orderDirectionsRtf(StringUtils.isNotBlank(caseData.getManageOrders().getOrderDirectionsRtf())
                                         ? caseData.getManageOrders().getOrderDirectionsRtf()

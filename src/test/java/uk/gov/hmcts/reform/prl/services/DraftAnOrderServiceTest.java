@@ -765,7 +765,7 @@ class DraftAnOrderServiceTest {
                               .serveOtherPartiesCA(List.of(OtherOrganisationOptions.anotherOrganisation))
                               .serveOrderDynamicList(dynamicMultiSelectList)
                               .didRespondentAttend(YesOrNo.Yes)
-                              .didCourtExplainTermsOfOrder("Yes they did")
+                              .termsOfOrderExplainedByCourt("Yes they did")
                               .wasRespondentRepresented(YesOrNo.No)
                               .build())
             .serveOrderData(ServeOrderData.builder()
