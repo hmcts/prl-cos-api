@@ -42,7 +42,7 @@ public class AcroZipService {
     @Value("${acro.zip-password}")
     private String password;
 
-    @Value("${send-grid.rpa.email.from}")
+    @Value("${send-grid.email.from}")
     private String fromEmail;
 
     private final SendGrid sendGrid;
