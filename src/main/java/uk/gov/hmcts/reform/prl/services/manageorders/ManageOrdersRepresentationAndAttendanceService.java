@@ -25,11 +25,16 @@ public class ManageOrdersRepresentationAndAttendanceService {
     }
 
     private boolean shouldPrePopulateDidCourtExplainTermsOfOrderForEditingOrder(CaseData caseData, DraftOrder selectedOrder){
-        return (!didRespondentAttendWithoutRepresentation(selectedOrder) && isCourtTermsOfOrderTextBoxEmpty(selectedOrder) &&
-            (selectedOrder.getOtherDetails().getReviewRequiredBy().getDisplayedValue().equalsIgnoreCase(managerCheck.getDisplayedValue()) ||
-                selectedOrder.getOtherDetails().getReviewRequiredBy().getDisplayedValue().equalsIgnoreCase(judgeOrLegalAdvisorCheck.getDisplayedValue())
-            || (caseData.getDoYouWantToEditTheOrder() != null && caseData.getDoYouWantToEditTheOrder().getDisplayedValue().equalsIgnoreCase("Yes"))
-        ));
+        if (!didRespondentAttendWithoutRepresentation(selectedOrder) && isCourtTermsOfOrderTextBoxEmpty(selectedOrder)){
+            if (selectedOrder.getOtherDetails() != null && selectedOrder.getOtherDetails().getReviewRequiredBy() != null
+                && (selectedOrder.getOtherDetails().getReviewRequiredBy().getDisplayedValue().equalsIgnoreCase(managerCheck.getDisplayedValue())
+                || selectedOrder.getOtherDetails().getReviewRequiredBy().getDisplayedValue().equalsIgnoreCase(judgeOrLegalAdvisorCheck.getDisplayedValue()))) {
+                return true;
+            } else
+                return caseData.getDoYouWantToEditTheOrder() != null && caseData.getDoYouWantToEditTheOrder().getDisplayedValue().equalsIgnoreCase(
+                    "Yes");
+        }
+        return false;
     }
 
     private boolean isCourtTermsOfOrderTextBoxEmpty(DraftOrder selectedOrder) {
