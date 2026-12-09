@@ -143,7 +143,7 @@ public class C100IssueCaseService {
         caseDataUpdated.put("issueDate", caseData.getIssueDate());
         String epimmsId = objectMapper.convertValue(caseDataUpdated.get(COURT_ID_FIELD), String.class);
         caseDataUpdated.put(CASE_NAME_HMCTS_INTERNAL, caseNameService.getInternalCaseNameForIssueDate(epimmsId,
-            caseData.getApplicantCaseName(), caseData.getIssueDate(), true));
+            caseData.getApplicantCaseName(), caseData.getCaseNameHmctsInternal(), caseData.getIssueDate(), true));
 
         caseDataUpdated.put(IS_ISSUED_AFTER_CASENAME_RELEASE,
             featureToggleService.isFullCaseNameEnabled() ? Yes.getDisplayedValue() : No.getDisplayedValue());

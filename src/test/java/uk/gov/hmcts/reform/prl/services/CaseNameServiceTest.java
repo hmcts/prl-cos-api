@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.CASE_NAME_HMCTS_INTERNAL;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.COURT_ID_FIELD;
 
 @ExtendWith(MockitoExtension.class)
@@ -151,6 +152,33 @@ class CaseNameServiceTest {
 
         assertEquals("AppLN V RespLN", updatedCaseData.get("applicantCaseName"));
         assertEquals("WV26P12 - AppLN V RespLN", updatedCaseData.get("caseNameHmctsInternal"));
+    }
+
+    @Test
+    void shouldSetInternalCaseNameWithExistingPrefixWhenExistingPrefixExists() {
+        updatedCaseData.put("applicantCaseName", "CaseNameBefore");
+        updatedCaseData.put("caseNameHmctsInternal", "BK26P12 - CaseNameBefore");
+        updatedCaseData.put(COURT_ID_FIELD, "234946");
+        when(applicant.getFirstName()).thenReturn("AppFN");
+        when(applicant.getLastName()).thenReturn("AppLN");
+        when(respondent.getFirstName()).thenReturn("RespFN");
+        when(respondent.getLastName()).thenReturn("RespLN");
+
+        when(objectMapper.convertValue("234946", String.class))
+            .thenReturn("234946");
+        when(objectMapper.convertValue("BK26P12 - CaseNameBefore", String.class))
+            .thenReturn("BK26P12 - CaseNameBefore");
+
+        when(caseData.getApplicantsFL401()).thenReturn(applicant);
+        when(caseData.getRespondentsFL401()).thenReturn(respondent);
+        when(caseData.getCaseTypeOfApplication()).thenReturn("FL401");
+        when(caseData.getIssueDate()).thenReturn(ISSUED_DATE_AFTER);
+        when(featureToggleService.isCaseIssuedAfterReleaseDate(any())).thenReturn(true);
+
+        caseNameService.setFinalCaseName(updatedCaseData, caseData);
+
+        assertEquals("AppFN AppLN & RespFN RespLN", updatedCaseData.get("applicantCaseName"));
+        assertEquals("BK26P12 - AppFN AppLN & RespFN RespLN", updatedCaseData.get("caseNameHmctsInternal"));
     }
 
     @Test
