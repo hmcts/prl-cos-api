@@ -13,7 +13,10 @@ import uk.gov.hmcts.reform.prl.models.dto.ccd.ManageOrders;
 import java.util.HashMap;
 import java.util.Map;
 
-import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT;
+import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DID_RESPONDENT_ATTEND;
+import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.TERMS_OF_ORDER_EXPLAINED_BY_COURT;
+import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.TERMS_OF_ORDER_EXPLAINED_BY_COURT_DEFAULT_TEXT;
+import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.WAS_RESPONDENT_REPRESENTED;
 
 public class ManageOrdersRepresentationAndAttendanceServiceTest {
 
@@ -45,9 +48,9 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
             caseDataMap,
             selectedOrder
         );
-        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get("didRespondentAttend"));
-        Assertions.assertEquals(YesOrNo.No, caseDataMap.get("wasRespondentRepresented"));
-        Assertions.assertEquals("The court explained the terms of the order to the respondent.", caseDataMap.get("termsOfOrderExplainedByCourt"));
+        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get(DID_RESPONDENT_ATTEND));
+        Assertions.assertEquals(YesOrNo.No, caseDataMap.get(WAS_RESPONDENT_REPRESENTED));
+        Assertions.assertEquals("The court explained the terms of the order to the respondent.", caseDataMap.get(TERMS_OF_ORDER_EXPLAINED_BY_COURT));
     }
 
     @Test
@@ -62,7 +65,7 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
             .orderType(CreateSelectOrderOptionsEnum.nonMolestation)
             .didRespondentAttend(YesOrNo.Yes)
             .wasRespondentRepresented(YesOrNo.Yes)
-            .termsOfOrderExplainedByCourt(DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT)
+            .termsOfOrderExplainedByCourt(TERMS_OF_ORDER_EXPLAINED_BY_COURT_DEFAULT_TEXT)
             .build();
 
         Map<String, Object> caseDataMap = new HashMap<>();
@@ -70,9 +73,9 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
             caseData, caseDataMap,
               selectedOrder
         );
-        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get("didRespondentAttend"));
-        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get("wasRespondentRepresented"));
-        Assertions.assertNull(caseDataMap.get("didCourtExplainTermsOfOrder"));
+        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get(DID_RESPONDENT_ATTEND));
+        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get(WAS_RESPONDENT_REPRESENTED));
+        Assertions.assertNull(caseDataMap.get(TERMS_OF_ORDER_EXPLAINED_BY_COURT));
     }
 
     @Test
@@ -92,9 +95,9 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
             caseData, caseDataMap,
               selectedOrder
         );
-        Assertions.assertNull(caseDataMap.get("didRespondentAttend"));
-        Assertions.assertNull(caseDataMap.get("wasRespondentRepresented"));
-        Assertions.assertNull(caseDataMap.get("didCourtExplainTermsOfOrder"));
+        Assertions.assertNull(caseDataMap.get(DID_RESPONDENT_ATTEND));
+        Assertions.assertNull(caseDataMap.get(WAS_RESPONDENT_REPRESENTED));
+        Assertions.assertNull(caseDataMap.get(TERMS_OF_ORDER_EXPLAINED_BY_COURT));
     }
 
     @Test
@@ -121,9 +124,9 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
             caseData, caseDataMap,
             selectedOrder
         );
-        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get("didRespondentAttend"));
-        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get("wasRespondentRepresented"));
-        Assertions.assertEquals(DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT, caseDataMap.get("didCourtExplainTermsOfOrder"));
+        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get(DID_RESPONDENT_ATTEND));
+        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get(WAS_RESPONDENT_REPRESENTED));
+        Assertions.assertEquals(TERMS_OF_ORDER_EXPLAINED_BY_COURT_DEFAULT_TEXT, caseDataMap.get(TERMS_OF_ORDER_EXPLAINED_BY_COURT));
     }
 
     @Test
@@ -150,9 +153,9 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
             caseData, caseDataMap,
             selectedOrder
         );
-        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get("didRespondentAttend"));
-        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get("wasRespondentRepresented"));
-        Assertions.assertEquals(DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT, caseDataMap.get("didCourtExplainTermsOfOrder"));
+        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get(DID_RESPONDENT_ATTEND));
+        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get(WAS_RESPONDENT_REPRESENTED));
+        Assertions.assertEquals(TERMS_OF_ORDER_EXPLAINED_BY_COURT_DEFAULT_TEXT, caseDataMap.get(TERMS_OF_ORDER_EXPLAINED_BY_COURT));
     }
 
     @Test
@@ -175,9 +178,9 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
             caseData, caseDataMap,
             selectedOrder
         );
-        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get("didRespondentAttend"));
-        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get("wasRespondentRepresented"));
-        Assertions.assertEquals(DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT, caseDataMap.get("didCourtExplainTermsOfOrder"));
+        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get(DID_RESPONDENT_ATTEND));
+        Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get(WAS_RESPONDENT_REPRESENTED));
+        Assertions.assertEquals(TERMS_OF_ORDER_EXPLAINED_BY_COURT_DEFAULT_TEXT, caseDataMap.get(TERMS_OF_ORDER_EXPLAINED_BY_COURT));
     }
 
     @Test
@@ -191,10 +194,10 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
                 .build();
 
         Map<String, Object> caseDataMap = new HashMap<>();
-        manageOrdersRepresentationAndAttendanceService.prePopulateDidCourtExplainTermsOfOrderWithDefaultText(caseData, caseDataMap);
+        manageOrdersRepresentationAndAttendanceService.prePopulateTermsOfOrderExplainedByCourtWithDefaultText(caseData, caseDataMap);
         Assertions.assertEquals(
-            DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT,
-            caseDataMap.get("didCourtExplainTermsOfOrder")
+            TERMS_OF_ORDER_EXPLAINED_BY_COURT_DEFAULT_TEXT,
+            caseDataMap.get(TERMS_OF_ORDER_EXPLAINED_BY_COURT)
         );
     }
 
@@ -209,8 +212,8 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
                 .build();
 
         Map<String, Object> caseDataMap = new HashMap<>();
-        manageOrdersRepresentationAndAttendanceService.prePopulateDidCourtExplainTermsOfOrderWithDefaultText(caseData, caseDataMap);
-        Assertions.assertNull(caseDataMap.get("didCourtExplainTermsOfOrder"));
+        manageOrdersRepresentationAndAttendanceService.prePopulateTermsOfOrderExplainedByCourtWithDefaultText(caseData, caseDataMap);
+        Assertions.assertNull(caseDataMap.get(TERMS_OF_ORDER_EXPLAINED_BY_COURT));
     }
 
     @Test
@@ -224,8 +227,8 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
                 .build();
 
         Map<String, Object> caseDataMap = new HashMap<>();
-        manageOrdersRepresentationAndAttendanceService.prePopulateDidCourtExplainTermsOfOrderWithDefaultText(caseData, caseDataMap);
-        Assertions.assertNull(caseDataMap.get("didCourtExplainTermsOfOrder"));
+        manageOrdersRepresentationAndAttendanceService.prePopulateTermsOfOrderExplainedByCourtWithDefaultText(caseData, caseDataMap);
+        Assertions.assertNull(caseDataMap.get(TERMS_OF_ORDER_EXPLAINED_BY_COURT));
     }
 
     @Test
@@ -239,7 +242,7 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
                 .build();
 
         Map<String, Object> caseDataMap = new HashMap<>();
-        manageOrdersRepresentationAndAttendanceService.prePopulateDidCourtExplainTermsOfOrderWithDefaultText(caseData, caseDataMap);
-        Assertions.assertNull(caseDataMap.get("didCourtExplainTermsOfOrder"));
+        manageOrdersRepresentationAndAttendanceService.prePopulateTermsOfOrderExplainedByCourtWithDefaultText(caseData, caseDataMap);
+        Assertions.assertNull(caseDataMap.get(TERMS_OF_ORDER_EXPLAINED_BY_COURT));
     }
 }

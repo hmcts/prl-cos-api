@@ -8,8 +8,8 @@ import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
 
 import java.util.Map;
 
-import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DID_COURT_EXPLAIN_TERMS_OF_ORDER;
-import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT;
+import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.TERMS_OF_ORDER_EXPLAINED_BY_COURT;
+import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.TERMS_OF_ORDER_EXPLAINED_BY_COURT_DEFAULT_TEXT;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.DID_RESPONDENT_ATTEND;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.FL401_CASE_TYPE;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.WAS_RESPONDENT_REPRESENTED;
@@ -25,7 +25,7 @@ public class ManageOrdersRepresentationAndAttendanceService {
             && selectedOrder.getWasRespondentRepresented().getDisplayedValue().equals("No");
     }
 
-    private boolean shouldPrePopulateDidCourtExplainTermsOfOrderForEditingOrder(CaseData caseData, DraftOrder selectedOrder) {
+    private boolean shouldPrePopulateTermsOfOrderExplainedByCourtForEditingOrder(CaseData caseData, DraftOrder selectedOrder) {
         if (!didRespondentAttendWithoutRepresentation(selectedOrder) && isCourtTermsOfOrderTextBoxEmpty(selectedOrder)) {
             OtherDraftOrderDetails otherDetails = selectedOrder.getOtherDetails();
             if (otherDetails != null && otherDetails.getReviewRequiredBy() != null
@@ -50,21 +50,21 @@ public class ManageOrdersRepresentationAndAttendanceService {
             && selectedOrder.getOrderType().getDisplayedValue().equalsIgnoreCase("Non-molestation order (FL404A)")) {
             caseDataMap.put(DID_RESPONDENT_ATTEND, selectedOrder.getDidRespondentAttend());
             caseDataMap.put(WAS_RESPONDENT_REPRESENTED, selectedOrder.getWasRespondentRepresented());
-            if (shouldPrePopulateDidCourtExplainTermsOfOrderForEditingOrder(caseData, selectedOrder)) {
-                caseDataMap.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT);
+            if (shouldPrePopulateTermsOfOrderExplainedByCourtForEditingOrder(caseData, selectedOrder)) {
+                caseDataMap.put(TERMS_OF_ORDER_EXPLAINED_BY_COURT, TERMS_OF_ORDER_EXPLAINED_BY_COURT_DEFAULT_TEXT);
             }
             if (didRespondentAttendWithoutRepresentation(selectedOrder)) {
-                caseDataMap.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, selectedOrder.getTermsOfOrderExplainedByCourt());
+                caseDataMap.put(TERMS_OF_ORDER_EXPLAINED_BY_COURT, selectedOrder.getTermsOfOrderExplainedByCourt());
             }
         }
     }
 
-    public void prePopulateDidCourtExplainTermsOfOrderWithDefaultText(CaseData caseData, Map<String, Object> caseDataUpdated) {
+    public void prePopulateTermsOfOrderExplainedByCourtWithDefaultText(CaseData caseData, Map<String, Object> caseDataUpdated) {
 
         if (caseData.getManageOrders() != null && caseData.getCaseTypeOfApplication().equalsIgnoreCase(FL401_CASE_TYPE)
             && caseData.getCreateSelectOrderOptions() != null
             && caseData.getCreateSelectOrderOptions().getDisplayedValue().equalsIgnoreCase("Non-molestation order (FL404A)")) {
-            caseDataUpdated.put(DID_COURT_EXPLAIN_TERMS_OF_ORDER, DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT);
+            caseDataUpdated.put(TERMS_OF_ORDER_EXPLAINED_BY_COURT, TERMS_OF_ORDER_EXPLAINED_BY_COURT_DEFAULT_TEXT);
         }
     }
 

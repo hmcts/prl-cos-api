@@ -1131,10 +1131,10 @@ public class PrlAppsConstants {
         + " from sending documents in respect of these or any other proceedings directly to them. If the applicant has solicitors,"
         + " you should send any documents to the solicitors.";
 
-    public static final String DID_COURT_EXPLAIN_TERMS_OF_ORDER = "termsOfOrderExplainedByCourt";
+    public static final String TERMS_OF_ORDER_EXPLAINED_BY_COURT = "termsOfOrderExplainedByCourt";
     public static final String WAS_RESPONDENT_REPRESENTED = "wasRespondentRepresented";
     public static final String DID_RESPONDENT_ATTEND = "didRespondentAttend";
-    public static final String DID_COURT_EXPLAIN_TERMS_OF_ORDER_DEFAULT_TEXT = """
+    public static final String TERMS_OF_ORDER_EXPLAINED_BY_COURT_DEFAULT_TEXT = """
         The court explained the terms of the order to the respondent.
 
         The court was satisfied that the respondent understood the terms of the order.""";

@@ -3805,7 +3805,7 @@ public class ManageOrderService {
         //common fields
         updateOrderDetails(authorisation, caseData, caseDataUpdated, language);
 
-        manageOrdersRepresentationAndAttendanceService.prePopulateDidCourtExplainTermsOfOrderWithDefaultText(caseData, caseDataUpdated);
+        manageOrdersRepresentationAndAttendanceService.prePopulateTermsOfOrderExplainedByCourtWithDefaultText(caseData, caseDataUpdated);
 
         WaMapper waMapper = getWaMapper(clientContext);
         Optional<Long> taskHearingId = ofNullable(waMapper)
