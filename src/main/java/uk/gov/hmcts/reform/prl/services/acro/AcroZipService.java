@@ -88,6 +88,7 @@ public class AcroZipService {
             request.setEndpoint(MAIL_SEND);
             request.setBody(mail.build());
             log.info("Initiating email through sendgrid");
+            log.info("fromEmail: {}", fromEmail);
             Response api = sendGrid.api(request);
             log.info("Notification to RPA sent successfully");
         } catch (IOException ex) {
