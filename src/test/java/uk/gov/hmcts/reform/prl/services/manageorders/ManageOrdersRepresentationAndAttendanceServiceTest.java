@@ -40,9 +40,10 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
             .build();
 
         Map<String, Object> caseDataMap = new HashMap<>();
-        manageOrdersRepresentationAndAttendanceService.populateCaseDataForRepresentationAndAttendance(caseData
-            , caseDataMap,
-              selectedOrder
+        manageOrdersRepresentationAndAttendanceService.populateCaseDataForRepresentationAndAttendance(
+            caseData,
+            caseDataMap,
+            selectedOrder
         );
         Assertions.assertEquals(YesOrNo.Yes, caseDataMap.get("didRespondentAttend"));
         Assertions.assertEquals(YesOrNo.No, caseDataMap.get("wasRespondentRepresented"));
@@ -126,7 +127,7 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
     }
 
     @Test
-    void testPopulateCaseDataForRepresentationAndAttendanceCourtResetForEditOrderLACheck() {
+    void testPopulateCaseDataForRepresentationAndAttendanceCourtResetForEditOrderLaCheck() {
         CaseData caseData = CaseData.builder()
             .manageOrders(ManageOrders.builder().build())
             .createSelectOrderOptions(CreateSelectOrderOptionsEnum.nonMolestation)
