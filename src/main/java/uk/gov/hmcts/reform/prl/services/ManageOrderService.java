@@ -99,6 +99,7 @@ import uk.gov.hmcts.reform.prl.models.wa.WaMapper;
 import uk.gov.hmcts.reform.prl.services.dynamicmultiselectlist.DynamicMultiSelectListService;
 import uk.gov.hmcts.reform.prl.services.hearings.HearingService;
 import uk.gov.hmcts.reform.prl.services.localauthority.RemoveLocalAuthoritySolicitorService;
+import uk.gov.hmcts.reform.prl.services.manageorders.ManageOrdersRepresentationAndAttendanceService;
 import uk.gov.hmcts.reform.prl.services.tab.alltabs.AllTabServiceImpl;
 import uk.gov.hmcts.reform.prl.services.time.Time;
 import uk.gov.hmcts.reform.prl.services.validators.LegalAdviserChecker;
@@ -736,6 +737,7 @@ public class ManageOrderService {
     private final AllTabServiceImpl allTabService;
     private final TaskUtils taskUtils;
     private final LegalAdviserChecker legalAdviserChecker;
+    private final ManageOrdersRepresentationAndAttendanceService manageOrdersRepresentationAndAttendanceService;
 
     public boolean isSaveAsDraft(CaseData caseData) {
         return isNotEmpty(caseData.getServeOrderData()) && No.equals(
@@ -1515,6 +1517,9 @@ public class ManageOrderService {
             .justiceLegalAdviserFullName(caseData.getJusticeLegalAdviserFullName())
             .magistrateLastName(caseData.getMagistrateLastName())
             .partiesAndRepresentation(caseData.getManageOrders().getPartiesAndRepresentation())
+            .didRespondentAttend(caseData.getManageOrders().getDidRespondentAttend())
+            .wasRespondentRepresented(caseData.getManageOrders().getWasRespondentRepresented())
+            .termsOfOrderExplainedByCourt(caseData.getManageOrders().getTermsOfOrderExplainedByCourt())
             .recitalsOrPreamble(getRecitalsOrPreamble(caseData.getManageOrders().getRecitalsOrPreamble(),
                                                       caseData.getManageOrders().getRecitalsOrPreambleRtf()))
             .recitalsOrPreambleRtf(getRecitalsOrPreambleForRtf(caseData.getManageOrders().getRecitalsOrPreamble(),
@@ -3800,6 +3805,8 @@ public class ManageOrderService {
         //common fields
         updateOrderDetails(authorisation, caseData, caseDataUpdated, language);
 
+        manageOrdersRepresentationAndAttendanceService.prePopulateTermsOfOrderExplainedByCourtWithDefaultText(caseData, caseDataUpdated);
+
         WaMapper waMapper = getWaMapper(clientContext);
         Optional<Long> taskHearingId = ofNullable(waMapper)
             .filter(value ->
@@ -3946,6 +3953,7 @@ public class ManageOrderService {
                 .getCaseDetailsBefore().getData().get(COURT_NAME).toString());
         }
     }
+
 
     private void updateOrderDetails(String authorisation,
                                     CaseData caseData,
