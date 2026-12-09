@@ -224,6 +224,14 @@ class OsCourtFinderServiceTest {
     }
 
     @Test
+    void shouldReturnNullWhenOrdnanceSurveyLookupFails() throws NotFoundException {
+        String postcode = "EC2A2AB";
+        when(osCourtFinderApi.findCouncilByPostcode(postcode)).thenThrow(new IllegalStateException("Lookup failed for " + postcode));
+
+        assertNull(osCourtFinderService.getLocalCustodianCodeByPostCode(postcode));
+    }
+
+    @Test
     void shouldReturnNullIfOsApiReturnNull() throws NotFoundException {
 
         when(osCourtFinderApi.findCouncilByPostcode("EC2A2AB")).thenReturn(null);

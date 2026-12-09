@@ -102,8 +102,9 @@ public class SendgridService {
             }
             return false;
         } catch (IOException ex) {
-            log.info("Sendgrid exception is {}", ex.getMessage());
-            throw new SendGridNotificationException(ex.getMessage());
+            log.info("SendGrid template email failed for template {} (exception type: {})",
+                     sendgridEmailTemplateNames, ex.getClass().getSimpleName());
+            throw new SendGridNotificationException("SendGrid template email request failed");
         } finally {
             log.info("*** Response time taken by sendgrid - {}s",
                      TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis() - startTime));
@@ -157,7 +158,8 @@ public class SendgridService {
                     log.info(NOTIFICATION_TO_PARTY_SENT_SUCCESSFULLY);
                 }
                 if (HttpStatus.valueOf(response.getStatusCode()).isError()) {
-                    log.error("Notification to parties failed for CASE ID: {}", emailProps.get(CASE_NUMBER));
+                    log.error("Notification to parties failed for CASE ID: {} (SendGrid HTTP status: {})",
+                              caseNumber, response.getStatusCode());
                 }
             } catch (IOException ex) {
                 log.error("Notification to parties failed");

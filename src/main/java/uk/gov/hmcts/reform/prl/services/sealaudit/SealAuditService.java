@@ -323,7 +323,7 @@ public class SealAuditService {
                 sendSummaryEmail(totalOrders, presentSeals, missingSeals, docxOrders, errors, duration, csvRows,
                     completed, failureReason, totalCasesProcessed);
             } catch (Throwable emailErr) {
-                log.error("Failed to send seal audit summary email", emailErr);
+                log.error("Failed to send seal audit summary email (exception type: {})", emailErr.getClass().getSimpleName());
             }
         }
     }
@@ -646,12 +646,12 @@ public class SealAuditService {
                 );
             }
 
-            log.info("Seal audit summary email sent successfully to {}", recipients);
+            log.info("Seal audit summary email sent successfully to {} recipients", recipients.size());
 
         } catch (NotificationClientException e) {
-            log.error("Error sending seal audit summary email via Gov Notify", e);
+            log.error("Error sending seal audit summary email via Gov Notify (HTTP status: {})", e.getHttpResult());
         } catch (Exception e) {
-            log.error("Unexpected error sending seal audit summary email", e);
+            log.error("Unexpected error sending seal audit summary email (exception type: {})", e.getClass().getSimpleName());
         }
     }
 }

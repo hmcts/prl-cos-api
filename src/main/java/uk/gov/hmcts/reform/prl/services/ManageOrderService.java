@@ -3173,7 +3173,7 @@ public class ManageOrderService {
         // If we have a judge name directly from the hearing, use it
         if (StringUtils.isNotEmpty(judgeName)) {
             caseDataUpdated.put("judgeOrMagistratesLastName", judgeName);
-            log.info("Populated judgeOrMagistratesLastName from hearing: {}", judgeName);
+            log.info("Populated judgeOrMagistratesLastName from hearing");
         }
 
         // Try to get more details from Ref Data API (for title mapping)
@@ -3191,7 +3191,7 @@ public class ManageOrderService {
                     // Use surname if available (more accurate than full name)
                     if (StringUtils.isNotEmpty(judgeDetails.getSurname())) {
                         caseDataUpdated.put("judgeOrMagistratesLastName", judgeDetails.getSurname());
-                        log.info("Updated judgeOrMagistratesLastName from Ref Data: {}", judgeDetails.getSurname());
+                        log.info("Updated judgeOrMagistratesLastName from Ref Data");
                     }
 
                     // Try to map judge title from appointments
@@ -3203,7 +3203,7 @@ public class ManageOrderService {
                 }
             } catch (Exception e) {
                 // Silent failure for Ref Data API - we already have the judge name from HMC
-                log.warn("Failed to fetch judge details from Ref Data API: {}", e.getMessage());
+                log.warn("Failed to fetch judge details from Ref Data API (exception type: {})", e.getClass().getSimpleName());
             }
         }
     }

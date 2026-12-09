@@ -89,13 +89,13 @@ class SendgridServiceTest {
             )).thenReturn(biteData);
         }
         when(authTokenGenerator.generate()).thenReturn(S2S_TOKEN);
-        when(sendGrid.api(any(Request.class))).thenThrow(new IOException("expected exception"));
+        when(sendGrid.api(any(Request.class))).thenThrow(new IOException("Failed to send email to test@gmail.com"));
         Map<String, Object> dynamicTemplateData = new HashMap<>();
         SendgridEmailConfig sendgridEmailConfig = SendgridEmailConfig.builder().listOfAttachments(documentList)
             .toEmailAddress("test@gmail.com")
             .languagePreference(LanguagePreference.english)
             .dynamicTemplateData(dynamicTemplateData).build();
-        assertThrows(
+        SendGridNotificationException exception = assertThrows(
             SendGridNotificationException.class,
             () -> sendgridService
                 .sendEmailUsingTemplateWithAttachments(
@@ -104,6 +104,7 @@ class SendgridServiceTest {
                     sendgridEmailConfig
                 )
         );
+        assertEquals("SendGrid template email request failed", exception.getMessage());
     }
 
     @Test
@@ -289,8 +290,8 @@ class SendgridServiceTest {
         assertEquals("mail/send", sentRequest.getEndpoint());
         assertNotNull(sentRequest.getBody());
         assertTrue(appender.getEvents().stream().anyMatch(
-                       e -> e.getFormattedMessage().contains("Notification to parties failed for CASE ID: "
-                                                                 + combinedMap.get("caseNumber"))
+                       e -> e.getFormattedMessage().equals("Notification to parties failed for CASE ID: "
+                                                               + combinedMap.get("caseNumber") + " (SendGrid HTTP status: 500)")
                    )
         );
 
