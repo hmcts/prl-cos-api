@@ -1,5 +1,7 @@
 package uk.gov.hmcts.reform.prl.mapper.citizen;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ThrowableProxyUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.datatype.jsr310.JSR310Module;
@@ -12,6 +14,8 @@ import org.mockito.InjectMocks;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.skyscreamer.jsonassert.JSONAssert;
+import org.slf4j.LoggerFactory;
+import uk.gov.hmcts.reform.prl.controllers.testingsupport.TestLogAppender;
 import uk.gov.hmcts.reform.prl.enums.YesOrNo;
 import uk.gov.hmcts.reform.prl.models.c100rebuild.C100RebuildData;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
@@ -285,18 +289,36 @@ class CaseDataMapperTest {
         ObjectNode personalDetails = (ObjectNode) respondentDetails.at("/resp_Respondents/0/personalDetails");
         personalDetails.remove("dateOfBirth");
         ObjectNode approximateDate = (ObjectNode) personalDetails.get("approxDateOfBirth");
-        approximateDate.put("month", "13");
+        String invalidMonth = "invalid-month-input";
+        approximateDate.put("month", invalidMonth);
         CaseData caseWithInvalidDate = caseData.toBuilder()
             .c100RebuildData(caseData.getC100RebuildData().toBuilder()
                                  .c100RebuildRespondentDetails(respondentDetails.toString())
                                  .build())
             .build();
 
-        CaseData updatedCaseData = caseDataMapper.buildUpdatedCaseData(caseWithInvalidDate);
+        Logger logger = (Logger) LoggerFactory.getLogger(CaseDataRespondentDetailsElementsMapper.class);
+        TestLogAppender appender = new TestLogAppender();
+        appender.start();
+        logger.addAppender(appender);
+        CaseData updatedCaseData;
+        try {
+            updatedCaseData = caseDataMapper.buildUpdatedCaseData(caseWithInvalidDate);
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
+        }
 
         assertThat(updatedCaseData.getRespondents()).singleElement().satisfies(respondent -> {
             assertThat(respondent.getValue().getDateOfBirth()).isNull();
             assertThat(respondent.getValue().getIsDateOfBirthKnown()).isEqualTo(YesOrNo.No);
+        });
+        assertThat(appender.getEvents()).singleElement().satisfies(event -> {
+            assertThat(event.getFormattedMessage()).isEqualTo("Unable to parse respondent's approximate date of birth");
+            assertThat(event.getThrowableProxy()).isNotNull();
+            assertThat(ThrowableProxyUtil.asString(event.getThrowableProxy()))
+                .contains("NumberFormatException", "java.lang.Integer.parseInt")
+                .doesNotContain(invalidMonth);
         });
     }
 

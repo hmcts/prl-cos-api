@@ -136,8 +136,7 @@ public class ServiceOfApplicationEmailService {
                                    .format(ZonedDateTime.now(ZoneId.of(EUROPE_LONDON_TIME_ZONE)))).build();
             }
         } catch (SendGridNotificationException e) {
-            log.error("Failed to send service of application email to the local authority for case {} (exception type: {})",
-                      caseData.getId(), e.getClass().getSimpleName());
+            log.error("Failed to send service of application email to the local authority for case {}", caseData.getId(), e);
         }
         return null;
     }

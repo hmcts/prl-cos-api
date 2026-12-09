@@ -325,8 +325,8 @@ public class NotificationService {
                     .build()
             );
         } catch (SendGridNotificationException e) {
-            log.error("Failed to send response document using SendGrid template {} for case {} (exception type: {})",
-                      sendgridEmailTemplateName, dynamicDataForEmail.get(CASE_REFERENCE), e.getClass().getSimpleName());
+            log.error("Failed to send response document using SendGrid template {} for case {}",
+                      sendgridEmailTemplateName, dynamicDataForEmail.get(CASE_REFERENCE), e);
             throw (new RuntimeException(e));
         }
     }
