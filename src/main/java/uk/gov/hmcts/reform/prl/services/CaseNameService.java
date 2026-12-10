@@ -82,7 +82,8 @@ public class CaseNameService {
         updatedCaseData.put(CASE_NAME_HMCTS_INTERNAL, internalCaseName);
     }
 
-    public String getInternalCaseNameForIssueDate(String epimmsId, String caseName, String currentInternalCaseName, LocalDate issueDate, boolean isCAorDA) {
+    public String getInternalCaseNameForIssueDate(
+        String epimmsId, String caseName, String currentInternalCaseName, LocalDate issueDate, boolean isCAorDA) {
         String internalCaseName = caseName;
         if (featureToggleService.isCaseIssuedAfterReleaseDate(issueDate)) {
             String prefix = extractPrefixFromCurrentInternalCaseName(currentInternalCaseName);
