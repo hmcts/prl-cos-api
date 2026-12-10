@@ -540,13 +540,13 @@ class HearingServiceTest {
         when(hmcHearingApiClient.getHearingDetails(any(), any(), any(), any(), any(), any())).thenReturn(hmcResponse);
         when(locationRefDataService.getCourtDetailsFromEpimmsId(eq("VENUE1"), any()))
             .thenReturn(java.util.Optional.of(uk.gov.hmcts.reform.prl.models.court.CourtVenue.builder()
-                .courtEpimmsId("VENUE1").venueName("Test Court").courtAddress("1 Test St").build()));
+                .courtEpimmsId("VENUE1").courtName("Test Court").courtAddress("1 Test St").postcode("A1 AAA").build()));
 
         Hearings result = hearingService.getHearings(auth, caseReferenceNumber);
 
-        HearingDaySchedule enriched = result.getCaseHearings().get(0).getHearingDaySchedule().get(0);
+        HearingDaySchedule enriched = result.getCaseHearings().getFirst().getHearingDaySchedule().getFirst();
         assertEquals("Test Court", enriched.getHearingVenueName());
-        assertEquals("1 Test St", enriched.getHearingVenueAddress());
+        assertEquals("1 Test St, A1 AAA", enriched.getHearingVenueAddress());
         assertEquals("VENUE1", enriched.getHearingVenueLocationCode());
     }
 

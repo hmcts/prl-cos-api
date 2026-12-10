@@ -295,12 +295,14 @@ public class HearingService {
             Optional<CourtVenue> courtVenue = locationRefDataService.getCourtDetailsFromEpimmsId(venueId, userToken);
             if (courtVenue.isPresent()) {
                 CourtVenue venue = courtVenue.get();
-                hearingSchedule.setHearingVenueName(venue.getVenueName());
-                hearingSchedule.setHearingVenueAddress(venue.getCourtAddress());
+                hearingSchedule.setHearingVenueName(venue.getCourtName());
+                if (venue.getCourtAddress() != null) {
+                    hearingSchedule.setHearingVenueAddress(venue.getCourtAddress() + ", " + venue.getPostcode());
+                }
                 hearingSchedule.setHearingVenueLocationCode(venue.getCourtEpimmsId());
             }
         } catch (Exception e) {
-            log.error("Error while fetching court venue details for venueId {} - {}", venueId, e.getMessage());
+            log.error("Error while fetching court venue details for ePIMMS Id {} - {}", venueId, e.getMessage());
         }
     }
 

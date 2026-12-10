@@ -100,10 +100,12 @@ class HearingServiceIntegrationTest {
 
         Mockito.when(locationRefDataService.getCourtDetailsFromEpimmsId(eq("VENUE1"), anyString()))
             .thenReturn(Optional.of(CourtVenue.builder()
-                .courtEpimmsId("VENUE1")
-                .venueName("Test Family Court")
-                .courtAddress("1 Test Street")
-                .build()));
+                                        .courtEpimmsId("VENUE1")
+                                        .venueName("Family Court")
+                                        .courtName("Test Family Court")
+                                        .courtAddress("1 Test Street")
+                                        .postcode("A1 AAA")
+                                        .build()));
 
         Mockito.when(refDataUserService.getAllJudicialUserDetails(any()))
             .thenReturn(List.of(JudicialUsersApiResponse.builder()
@@ -115,9 +117,9 @@ class HearingServiceIntegrationTest {
 
         assertNotNull(result);
         assertEquals(1, result.getCaseHearings().size());
-        HearingDaySchedule enriched = result.getCaseHearings().get(0).getHearingDaySchedule().get(0);
+        HearingDaySchedule enriched = result.getCaseHearings().getFirst().getHearingDaySchedule().getFirst();
         assertEquals("Test Family Court", enriched.getHearingVenueName());
-        assertEquals("1 Test Street", enriched.getHearingVenueAddress());
+        assertEquals("1 Test Street, A1 AAA", enriched.getHearingVenueAddress());
         assertEquals("VENUE1", enriched.getHearingVenueLocationCode());
         assertEquals("Judge Test", enriched.getHearingJudgeName());
 
