@@ -41,9 +41,9 @@ java:
     COMMON_DATA_API: http://rd-commondata-api-{{ .Values.global.environment }}.service.core-compute-{{ .Values.global.environment }}.internal
     SEND_LETTER_URL: http://rpe-send-letter-service-{{ .Values.global.environment }}.service.core-compute-{{ .Values.global.environment }}.internal
     AM_ROLE_ASSIGNMENT_API_URL: http://am-role-assignment-service-{{ .Values.global.environment }}.service.core-compute-{{ .Values.global.environment }}.internal
+    HMC_CORE_CASE_DATA_API_URL: http://ccd-data-store-api-{{ .Values.global.environment }}.service.core-compute-{{ .Values.global.environment }}.internal
     ACRO_CRONJOB_ENABLED: false
     APP_ENV: "prod"
-
 
   keyVaults:
     prl:
@@ -103,3 +103,13 @@ java:
           alias: SEAL_AUDIT_EMAIL_TO
         - name: docmosis-api-key
           alias: DOCMOSIS_ACCESS_KEY
+        - name: hmc-user-name
+          alias: HMC_USER_NAME
+        - name: hmc-user-password
+          alias: HMC_USER_PASSWORD
+        - name: ref-user-name
+          alias: REF_USER_NAME
+        - name: hmc-client-secret
+          alias: HMC_CLIENT_SECRET
+        - name: hmc-s2s-secret
+          alias: FIS_IDAM_S2S_AUTH_TOTP_SECRET
