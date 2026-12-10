@@ -716,6 +716,9 @@ bootWithCCD {
     environment 'CREATE_PAPER_CASE_MOCK_NOTIFICATION', 'true'
     if (bulkScanRequested) {
       environment 'PRL_BULK_SCAN_ENABLED', 'true'
+      // Attachment testing does not need WA tasks or Camunda.
+      environment 'FEATURE_WORKALLOCATION_ENABLED', 'false'
+      environment 'WA_SUPPORTED_JURISDICTIONS', 'NONE'
       ['DATA_STORE_S2S_AUTHORISED_SERVICES', 'CASE_DOCUMENT_S2S_AUTHORISED_SERVICES'].each { setting ->
         def services = (getEnvironment().get(setting) ?: '').toString().tokenize(',')
         if (!services.contains('bulk_scan_orchestrator')) {

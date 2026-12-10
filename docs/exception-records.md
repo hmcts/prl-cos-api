@@ -13,7 +13,10 @@ Run this instead of the normal `bootWithCCD` launcher:
 ```
 
 It starts CFTLib plus bulk-scan-orchestrator on port 8582, its database and
-ActiveMQ. The launcher sets `PRL_BULK_SCAN_ENABLED=true`, enabling generation
+ActiveMQ. XUI's WA task checks are disabled for this launcher, so no separate
+WA checkout or Camunda setup is needed. Attachment callbacks and case access
+checks still run; WA task creation and completion are outside this setup.
+The launcher sets `PRL_BULK_SCAN_ENABLED=true`, enabling generation
 and import of both the main Private Law and Exception Record definitions.
 Credentials are loaded automatically from the `bulk-scan-aat` Key Vault.
 

@@ -10,9 +10,10 @@ If the file is not already present then it is downloaded automatically when the 
 
 
 ## Limitations
-There is currently no support for
-- Work Allocation
-- Hearings
+Hearings are not currently supported.
+
+The bulk-scan launcher supports attachment testing without Work Allocation
+tasks. Full Work Allocation testing requires the separate WA setup.
 
 ## Prerequisites
 1. Java 21.
@@ -86,12 +87,30 @@ Exception Record definition with its attachment callback pointing to that local
 orchestrator. CCD and CDAM allow the orchestrator's service identity only for
 this startup option. Normal `bootWithCCD` does not start these extra containers.
 
+This launcher disables XUI's WA feature and sets `WA_SUPPORTED_JURISDICTIONS`
+to `NONE`, so its event task checks do not call the separate WA API. No WA
+checkout or Camunda setup is required for attachment testing. The real
+orchestrator, CCD and COS callbacks still run, including case access checks.
+This setup does not test WA task creation or completion. Normal `bootWithCCD`
+keeps its existing WA settings.
+
 The first run needs access to the `bulk-scan-aat` Azure Key Vault, as well as the
 VPN and registry login described above. The script automatically loads the AAT
-bulk-scan IDAM credentials into `build/cftlib/bulk-scan.env`. This file is ignored
-by Git and readable only by its owner. No extra configuration file needs to be
-created manually. Case data stays in local CCD; authentication and document
-storage use AAT, as in the existing CFTLib setup.
+bulk-scan IDAM credentials into `build/cftlib/bulk-scan.json`. This file is ignored
+by Git and readable only by its owner. JSON preserves special characters in
+credentials; Compose receives the values directly as environment variables and
+the PDF helper reads the same cache. The old `.env` cache is no longer used, so
+the first launch after this change fetches credentials again. No extra
+configuration file needs to be created manually. Case data stays in local CCD;
+authentication and document storage use AAT, as in the existing CFTLib setup.
+
+The local credential regression checks use synthetic values, mocked Key Vault
+commands and Compose configuration rendering; they do not start containers or
+contact IDAM:
+
+```bash
+node --test bin/cftlib/bulk-scan-credentials.test.mjs
+```
 
 Create the record through scan-envelope ingestion, as the production
 orchestrator does. Do not create it manually in XUI for this test:

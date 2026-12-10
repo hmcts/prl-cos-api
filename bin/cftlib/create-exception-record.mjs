@@ -4,7 +4,7 @@ import path from 'node:path';
 import net from 'node:net';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { parseEnv } from 'node:util';
+import { loadBulkScanCredentials } from './bulk-scan-credentials.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const [input, inputPath] = process.argv.slice(2);
@@ -67,9 +67,7 @@ async function run() {
       + '   or: node bin/cftlib/create-exception-record.mjs --envelope /path/to/envelope.json');
   }
   const pdf = fs.readFileSync(input);
-  const envPath = path.join(root, 'build/cftlib/bulk-scan.env');
-  if (!fs.existsSync(envPath)) throw new Error('Start ./gradlew bootWithCCDBulkScan first.');
-  const env = parseEnv(fs.readFileSync(envPath, 'utf8'));
+  const env = loadBulkScanCredentials();
   const login = await http('https://idam-api.aat.platform.hmcts.net/o/token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'password', scope: 'openid profile roles', client_id: 'bsp',
