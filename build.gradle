@@ -660,10 +660,36 @@ tasks.register('loadEnvSecrets', Exec) {
     commandLine 'bash', './bin/cftlib/load-env-secrets.sh'
 }
 
+def bulkScanRequested = gradle.startParameter.taskNames.any {
+  it.tokenize(':').last() == 'bootWithCCDBulkScan'
+}
+
+tasks.register('startBulkScan', Exec) {
+  group = 'cftlib'
+  description = 'Starts the optional local bulk-scan-orchestrator and its database.'
+  commandLine 'bash', './bin/cftlib/bulk-scan.sh', 'start'
+}
+
+tasks.register('stopBulkScan', Exec) {
+  group = 'cftlib'
+  description = 'Stops the optional local bulk-scan containers, preserving their database.'
+  commandLine 'bash', './bin/cftlib/bulk-scan.sh', 'stop'
+}
+
+tasks.register('bootWithCCDBulkScan') {
+  group = 'cftlib'
+  description = 'Boots local CFTLib with the bulk-scan attachment journey enabled.'
+  dependsOn tasks.named('bootWithCCD')
+}
+
 tasks.register('buildCCDXlsx', Exec) {
   group = 'cftlib'
   description = 'Builds the local development version of the CCD definitions xlsx file.'
   commandLine './bin/cftlib/build-ccd-xlsx-definitions.sh'
+  if (bulkScanRequested) {
+    environment 'PRL_BULK_SCAN_ENABLED', 'true'
+    environment 'CCD_DEF_BULK_SCAN_ORCHESTRATOR_URL', 'http://localhost:8582'
+  }
 }
 
 bootWithCCD {
@@ -671,6 +697,10 @@ bootWithCCD {
   description = 'Boots the local dev environment with CCD definitions loaded from the generated xlsx file.'
   dependsOn(loadEnvSecrets)
   dependsOn(buildCCDXlsx)
+  if (bulkScanRequested) {
+    dependsOn tasks.named('startBulkScan')
+    finalizedBy tasks.named('stopBulkScan')
+  }
 
   doFirst() {
     project.file('./.aat-env').readLines().each() {
@@ -684,6 +714,19 @@ bootWithCCD {
     environment 'ROLE_ASSIGNMENT_URL', 'http://localhost:4096'
     environment 'CASE_DATA_STORE_BASEURL', 'http://localhost:4452'
     environment 'CREATE_PAPER_CASE_MOCK_NOTIFICATION', 'true'
+    if (bulkScanRequested) {
+      environment 'PRL_BULK_SCAN_ENABLED', 'true'
+      // Attachment testing does not need WA tasks or Camunda.
+      environment 'FEATURE_WORKALLOCATION_ENABLED', 'false'
+      environment 'WA_SUPPORTED_JURISDICTIONS', 'NONE'
+      ['DATA_STORE_S2S_AUTHORISED_SERVICES', 'CASE_DOCUMENT_S2S_AUTHORISED_SERVICES'].each { setting ->
+        def services = (getEnvironment().get(setting) ?: '').toString().tokenize(',')
+        if (!services.contains('bulk_scan_orchestrator')) {
+          services.add('bulk_scan_orchestrator')
+        }
+        environment setting, services.join(',')
+      }
+    }
   }
 
   environment("spring.profiles.active", "local")

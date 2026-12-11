@@ -32,6 +32,10 @@ in which `prl-cos-api` can be developed and tested.
 
 See [RSE CFT lib](docs/cftlib.md) for instructions on how to set up and run `prl-cos-api` with the plugin.
 
+See [Exception records](docs/exception-records.md#create-a-local-test-record-and-attach-it)
+for the local script and XUI steps to create a bulk-scan test record and attach
+its documents to a case.
+
 ### Running the application
 
 Create the image of the application by executing the following command:
@@ -193,4 +197,3 @@ export test_environment=aat
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
-

@@ -3,6 +3,7 @@
 # The local version is automatically generated prior to import.
 #
 # Usage: import-ccd-definitions.sh
+#        PRL_BULK_SCAN_ENABLED=true import-ccd-definitions.sh
 #
 # This script assumes the following:
 # - prl-ccd-definitions repository is located in the same parent directory as prl-cos-api
@@ -63,20 +64,27 @@ if [[ $? -ne 0 ]]; then
   exit 1
 fi
 
-excelFile="./definitions/private-law/xlsx/ccd-config-PRL-local.xlsx"
-echo "Importing $excelFile"
-
-response_code=$(curl --location "$ccdDefinitionStoreHost/import" \
-  --header "Authorization: Bearer $accessToken" \
-  --header "ServiceAuthorization: $serviceToken" \
-  --header 'Content-Type: multipart/form-data' \
-  --form "file=@$excelFile" \
-  --silent --output /dev/null --write-out "%{http_code}")
-
-if [[ $response_code -ne 201 ]]; then
-  echo 1>&2 "Error: Failed to import file (HTTP $response_code)"
-  exit 1
+excelFiles=(./definitions/private-law/xlsx/ccd-config-PRL-local.xlsx)
+if [[ "${PRL_BULK_SCAN_ENABLED:-false}" == true ]]; then
+  CCD_DEF_BULK_SCAN_ORCHESTRATOR_URL=http://localhost:8582 yarn generate-exception-record-local || exit 1
+  excelFiles+=(./build/exception-record/ccd-config-PRL-exception-record-local.xlsx)
 fi
+
+for excelFile in "${excelFiles[@]}"; do
+  echo "Importing $excelFile"
+
+  response_code=$(curl --location "$ccdDefinitionStoreHost/import" \
+    --header "Authorization: Bearer $accessToken" \
+    --header "ServiceAuthorization: $serviceToken" \
+    --header 'Content-Type: multipart/form-data' \
+    --form "file=@$excelFile" \
+    --silent --output /dev/null --write-out "%{http_code}")
+
+  if [[ $response_code -ne 201 ]]; then
+    echo 1>&2 "Error: Failed to import file (HTTP $response_code)"
+    exit 1
+  fi
+done
 
 echo "Import completed successfully"
 exit 0

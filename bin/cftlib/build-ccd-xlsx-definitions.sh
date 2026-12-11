@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 orchestrator_dir="$PWD"
 
-mkdir "$orchestrator_dir"/build/definitionsToBeImported
+mkdir -p "$orchestrator_dir"/build/definitionsToBeImported
 
-cd $(find ../ -name prl-ccd-definitions -maxdepth 1 -mindepth  1 -type d)
+cd "$orchestrator_dir/../prl-ccd-definitions"
 yarn generate-excel-local
 
-mv definitions/private-law/xlsx/ccd-config-PRL-local.xlsx "$orchestrator_dir"/build/definitionsToBeImported/ccd-config-PRL-local.xlsx
+cp definitions/private-law/xlsx/ccd-config-PRL-local.xlsx "$orchestrator_dir/build/definitionsToBeImported/"
+if [[ "${PRL_BULK_SCAN_ENABLED:-false}" == true ]]; then
+  CCD_DEF_BULK_SCAN_ORCHESTRATOR_URL=http://localhost:8582 yarn generate-exception-record-local
+  cp build/exception-record/ccd-config-PRL-exception-record-local.xlsx "$orchestrator_dir/build/definitionsToBeImported/"
+fi

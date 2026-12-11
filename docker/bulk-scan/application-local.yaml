@@ -1,0 +1,128 @@
+server:
+  port: 8582
+
+spring:
+  application:
+    name: Bulk Scan Orchestrator Local
+  main:
+    allow-bean-definition-overriding: true
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://database:5432/bulk_scan_orchestrator
+    username: postgres
+    password: postgres
+    hikari:
+      minimum-idle: 1
+      maximum-pool-size: 3
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.jms.JmsAutoConfiguration,org.springframework.boot.autoconfigure.jms.activemq.ActiveMQAutoConfiguration
+
+flyway:
+  skip-migrations: false
+
+core_case_data:
+  api:
+    url: http://host.docker.internal:4452
+
+document_management:
+  url: http://dm-store-aat.service.core-compute-aat.internal
+  context-path: documents
+
+case_document_am:
+  url: http://host.docker.internal:4455
+
+cdam:
+  api:
+    url: http://host.docker.internal:4455
+    enabled: true
+
+idam:
+  s2s-auth:
+    url: http://host.docker.internal:8489
+    secret: AAAAAAAAAAAAAAAA
+    name: bulk_scan_orchestrator
+  api:
+    url: https://idam-api.aat.platform.hmcts.net
+  client:
+    id: bsp
+    secret: ${IDAM_CLIENT_SECRET}
+    redirect_uri: https://bulk-scan-orchestrator-aat.service.core-compute-aat.internal/oauth2/callback
+    cache:
+      refresh-before-expire-in-sec: 300
+  users:
+    privatelaw:
+      username: ${IDAM_USERS_PRIVATELAW_USERNAME}
+      password: ${IDAM_USERS_PRIVATELAW_PASSWORD}
+
+service-config:
+  services:
+    - service: privatelaw
+      jurisdiction: PRIVATELAW
+      case-type-ids: [PRLAPPS]
+      auto-case-creation-enabled: false
+      auto-case-update-enabled: false
+      case-definition-has-envelope-ids: false
+      search-cases-by-envelope-id: false
+
+# These delivery settings are also used by the image's local JMS receiver.
+azure:
+  servicebus:
+    namespace: prl-local-disabled
+    envelopes:
+      access-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      access-key-name: local-disabled
+      queue-name: local-disabled
+      max-delivery-count: 1
+    processed-envelopes:
+      access-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      access-key-name: local-disabled
+      queue-name: local-disabled
+
+jms:
+  enabled: true
+  namespace: broker
+  username: admin
+  password: admin
+  application-name: prl-local-bulk-scan
+  amqp-connection-string-template: tcp://%1$s:61616
+  receiveTimeout: 1000
+  idleTimeout: 30000
+
+scheduling:
+  task:
+    check-envelopes-queue:
+      enabled: false
+    delete-envelopes-dlq-messages:
+      enabled: false
+
+task:
+  check-jurisdiction-log-in:
+    check-validity-duration: PT5M
+
+callback:
+  store:
+    retry-count: 3
+
+launchdarkly:
+  offline-mode: true
+
+payment-processor:
+  url: http://127.0.0.1:8583/payment
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health,idam-config-status
+  endpoint:
+    health:
+      group:
+        liveness:
+          include: ping
+        readiness:
+          include: db,idam
+
+logging:
+  level:
+    root: INFO
