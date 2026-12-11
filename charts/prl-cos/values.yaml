@@ -44,7 +44,6 @@ java:
     ACRO_CRONJOB_ENABLED: false
     APP_ENV: "prod"
 
-
   keyVaults:
     prl:
       resourceGroup: prl
