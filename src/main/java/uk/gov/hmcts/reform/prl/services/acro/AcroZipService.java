@@ -42,7 +42,7 @@ public class AcroZipService {
     @Value("${acro.zip-password}")
     private String password;
 
-    @Value("${acro.email}")
+    @Value("${send-grid.email.from}")
     private String fromEmail;
 
     private final SendGrid sendGrid;
@@ -80,7 +80,7 @@ public class AcroZipService {
             Mail mail = new Mail(
                 new Email(fromEmail),
                 subject,
-                new Email("Jahnavi.Dulam@hmcts.net"),
+                new Email("danielle.kushnir@hmcts.net"),
                 content
             );
             mail.addAttachments(attachments);

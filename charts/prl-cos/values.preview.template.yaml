@@ -60,8 +60,6 @@ java:
           alias: JUDGE_PASSWORD
         - name: acro-zip-password
           alias: ACRO_ZIP_PASSWORD
-        - name: acro-email
-          alias: ACRO_EMAIL
         - name: acro-sftp-host
           alias: ACRO_SFTP_HOST
         - name: acro-sftp-user
