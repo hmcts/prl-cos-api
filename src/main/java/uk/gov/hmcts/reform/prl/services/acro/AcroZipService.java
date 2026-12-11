@@ -76,6 +76,7 @@ public class AcroZipService {
             attachments.setFilename(filePath.substring(17));
             attachments.setType("application/x-7z-compressed");
             attachments.setDisposition("attachment");
+            log.info("-- Email we're sending from: {}", fromEmail);
             Mail mail = new Mail(
                 new Email(fromEmail),
                 subject,
