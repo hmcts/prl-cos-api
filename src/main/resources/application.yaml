@@ -342,7 +342,7 @@ send-grid:
           SERVE_ORDER_DA_PERSONAL_APPLICANT_LIP: ${SERVE_ORDER_DA_PERSONAL_APPLICANT_LIP:d-985fad2d0eb7452e9372dce27ddefbd7}
           SEND_EMAIL_TO_EXTERNAL_PARTY: ${SEND_GRID_EMAIL_TO_EXTERNAL_PARTY:d-d6f807d095b046458517924e6c48e5ea}
   email:
-    from: ${SEND_GRID_FROM_EMAIL:xxxxxxxx}
+    from: ${RPA_NOTIFY_FROM_EMAIL:ca@mail-prl-nonprod.preview.platform.hmcts.net}
 
 bankHolidays:
   api:
