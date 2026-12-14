@@ -154,6 +154,34 @@ class CaseNameServiceTest {
     }
 
     @Test
+    void shouldSetInternalCaseNameWithNewPrefixWhenExistingPrefixDoesNotExist() {
+        updatedCaseData.put("applicantCaseName", "CaseNameBefore");
+        updatedCaseData.put("caseNameHmctsInternal", "CaseNameBefore");
+        updatedCaseData.put(COURT_ID_FIELD, "234946");
+        when(applicant.getLastName()).thenReturn("AppLN");
+        when(respondent.getLastName()).thenReturn("RespLN");
+
+        List<Element<PartyDetails>> applicantsList = List.of(Element.<PartyDetails>builder().value(applicant).build());
+        List<Element<PartyDetails>> respondentsList = List.of(Element.<PartyDetails>builder().value(respondent).build());
+        when(caseData.getApplicants()).thenReturn(applicantsList);
+        when(caseData.getRespondents()).thenReturn(respondentsList);
+        when(caseData.getCaseTypeOfApplication()).thenReturn("C100");
+        when(caseData.getIssueDate()).thenReturn(ISSUED_DATE_AFTER);
+        when(courtPrefixDataLoader.getPrefixForGivenEpimmsId(any())).thenReturn("WV");
+        when(featureToggleService.isCaseIssuedAfterReleaseDate(any())).thenReturn(true);
+
+        when(objectMapper.convertValue("234946", String.class))
+            .thenReturn("234946");
+        when(objectMapper.convertValue("CaseNameBefore", String.class))
+            .thenReturn("CaseNameBefore");
+
+        caseNameService.setFinalCaseName(updatedCaseData, caseData);
+
+        assertEquals("AppLN V RespLN", updatedCaseData.get("applicantCaseName"));
+        assertEquals("WV26P12 - AppLN V RespLN", updatedCaseData.get("caseNameHmctsInternal"));
+    }
+
+    @Test
     void shouldSetInternalCaseNameWithExistingPrefixWhenExistingPrefixExists() {
         updatedCaseData.put("applicantCaseName", "CaseNameBefore");
         updatedCaseData.put("caseNameHmctsInternal", "BK26P12 - CaseNameBefore");
