@@ -32,6 +32,7 @@ courtCode,courtName,shortName,dfjArea
 228015,Willesden County Court and Family Court,Willesden,WEST_LONDON
 369145,Medway County Court and Family Court,Medway,KENT
 194172,Dartford County Court and Family Court,Dartford,KENT
+259679,Canterbury Combined Court Centre,Canterbury,KENT
 457273,Basingstoke Law Courts,Basingstoke,PORTSMOUTH
 450049,Aldershot Justice Centre,Aldershot,PORTSMOUTH
 886493,Winchester Combined Court Centre,Winchester,PORTSMOUTH
@@ -47,3 +48,4 @@ courtCode,courtName,shortName,dfjArea
 618632,Nottingham Magistrates' Court,Nottingham Magistrates,NOTTINGHAM
 455368,Mansfield Magistrates' and County Court,Mansfield,NOTTINGHAM
 201339,Derby Combined Court Centre,Derby,DERBY
+652852,Chesterfield Justice Centre,Chesterfield,DERBY
