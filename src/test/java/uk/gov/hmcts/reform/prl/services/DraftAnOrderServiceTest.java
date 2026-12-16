@@ -98,6 +98,7 @@ import uk.gov.hmcts.reform.prl.models.wa.UserTask;
 import uk.gov.hmcts.reform.prl.models.wa.WaMapper;
 import uk.gov.hmcts.reform.prl.services.dynamicmultiselectlist.DynamicMultiSelectListService;
 import uk.gov.hmcts.reform.prl.services.hearings.HearingService;
+import uk.gov.hmcts.reform.prl.services.manageorders.ManageOrdersRepresentationAndAttendanceService;
 import uk.gov.hmcts.reform.prl.services.time.Time;
 import uk.gov.hmcts.reform.prl.utils.CaseUtils;
 import uk.gov.hmcts.reform.prl.utils.ElementUtils;
@@ -207,6 +208,8 @@ class DraftAnOrderServiceTest {
     private HearingDataService hearingDataService;
     @Mock
     WelshCourtEmail welshCourtEmail;
+    @Mock
+    private ManageOrdersRepresentationAndAttendanceService manageOrdersRepresentationAndAttendanceService;
 
     private DynamicList dynamicList;
     private DynamicMultiSelectList dynamicMultiSelectList;
@@ -761,6 +764,9 @@ class DraftAnOrderServiceTest {
                               .serveToRespondentOptions(YesNoNotApplicable.Yes)
                               .serveOtherPartiesCA(List.of(OtherOrganisationOptions.anotherOrganisation))
                               .serveOrderDynamicList(dynamicMultiSelectList)
+                              .didRespondentAttend(YesOrNo.Yes)
+                              .termsOfOrderExplainedByCourt("Yes they did")
+                              .wasRespondentRepresented(YesOrNo.No)
                               .build())
             .serveOrderData(ServeOrderData.builder()
                                 .doYouWantToServeOrder(Yes).build())
