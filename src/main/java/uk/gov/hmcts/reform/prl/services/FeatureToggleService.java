@@ -80,7 +80,7 @@ public class FeatureToggleService {
         return CommonUtils.parseDate(toggle.get(CASE_NAME_WITH_PREFIX_RELEASE_DATE.getName())).orElseThrow();
     }
 
-    public boolean isCaseIssuedAfterReleaseDate(LocalDate issueDate) {
-        return issueDate != null && !issueDate.isBefore(getCaseNameWithPrefixReleaseDate());
+    public boolean isCaseDateOnOrAfterReleaseDate(LocalDate caseDate) {
+        return caseDate != null && !caseDate.isBefore(getCaseNameWithPrefixReleaseDate());
     }
 }

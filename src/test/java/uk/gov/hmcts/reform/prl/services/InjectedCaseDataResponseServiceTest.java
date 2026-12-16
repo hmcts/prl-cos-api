@@ -57,6 +57,62 @@ class InjectedCaseDataResponseServiceTest {
     }
 
     @Test
+    void shouldSetExtendedDetailsForSubmitted() {
+        String appCaseName = "appCaseName";
+        String caseNameHmctsInternal = "caseNameHmctsInternal";
+        String familymanCaseNumber = "familymanCaseNumber";
+        LocalDate dateSubmitted = LocalDate.of(2026, 11, 30);
+        Long id = 1234567890123456L;
+        CaseData caseData = CaseData.builder().applicantCaseName(appCaseName)
+            .caseNameHmctsInternal(caseNameHmctsInternal)
+            .familymanCaseNumber(familymanCaseNumber)
+            .id(id)
+            .dateSubmitted("2026-11-30")
+            .build();
+
+        String expectedTitle = "some new title";
+        when(formattedTitleDisplayService.getFormattedTitleDisplay(
+            appCaseName,
+            caseNameHmctsInternal,
+            familymanCaseNumber,
+            id,
+            dateSubmitted
+        )).thenReturn(expectedTitle);
+        when(userService.getUserDetails(any())).thenReturn(UserDetails.builder().roles(List.of("caseworker-privatelaw")).build());
+
+        GetCaseCallbackResponse getCaseCallbackResponse = injectedCaseDataResponseService.getInjectedCallbackResponse(AUTH_TOKEN, caseData);
+        assertThat(getCaseCallbackResponse.getMetadataFields().getFirst().getValue()).isEqualTo(
+            expectedTitle);
+    }
+
+    @Test
+    void shouldSetExtendedDetailsForNullDates() {
+        String appCaseName = "appCaseName";
+        String caseNameHmctsInternal = "caseNameHmctsInternal";
+        String familymanCaseNumber = "familymanCaseNumber";
+        Long id = 1234567890123456L;
+        CaseData caseData = CaseData.builder().applicantCaseName(appCaseName)
+            .caseNameHmctsInternal(caseNameHmctsInternal)
+            .familymanCaseNumber(familymanCaseNumber)
+            .id(id)
+            .build();
+
+        String expectedTitle = "some new title";
+        when(formattedTitleDisplayService.getFormattedTitleDisplay(
+            appCaseName,
+            caseNameHmctsInternal,
+            familymanCaseNumber,
+            id,
+            null
+        )).thenReturn(expectedTitle);
+        when(userService.getUserDetails(any())).thenReturn(UserDetails.builder().roles(List.of("caseworker-privatelaw")).build());
+
+        GetCaseCallbackResponse getCaseCallbackResponse = injectedCaseDataResponseService.getInjectedCallbackResponse(AUTH_TOKEN, caseData);
+        assertThat(getCaseCallbackResponse.getMetadataFields().getFirst().getValue()).isEqualTo(
+            expectedTitle);
+    }
+
+    @Test
     void shouldSetExtendedDetailsForSolicitor() {
         String appCaseName = "appCaseName";
         String caseNameHmctsInternal = "caseNameHmctsInternal";

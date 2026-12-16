@@ -240,7 +240,7 @@ public class TestingSupportService {
             if (adminCreateApplication) {
                 caseDataUpdated.put(
                     IS_ISSUED_AFTER_CASENAME_RELEASE,
-                    featureToggleService.isCaseIssuedAfterReleaseDate(LocalDate.now())
+                    featureToggleService.isCaseDateOnOrAfterReleaseDate(LocalDate.now())
                         ? Yes.getDisplayedValue() : No.getDisplayedValue()
                 );
             } else {

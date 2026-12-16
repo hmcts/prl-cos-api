@@ -17,9 +17,9 @@ public class FormattedTitleDisplayService {
 
     public String getFormattedTitleDisplay(String applicantCaseName, String caseNameHmctsInternal,
                                            String familymanCaseNumber, Long caseRef,
-                                           LocalDate issueDate) {
+                                           LocalDate dateToSwitch) {
 
-        if (featureToggleService.isCaseIssuedAfterReleaseDate(issueDate)) {
+        if (featureToggleService.isCaseDateOnOrAfterReleaseDate(dateToSwitch)) {
             return String.format(FORMATTED_TITLE_DISPLAY_AFTER_RELEASE, caseNameHmctsInternal, caseRef);
         } else {
             return String.format(

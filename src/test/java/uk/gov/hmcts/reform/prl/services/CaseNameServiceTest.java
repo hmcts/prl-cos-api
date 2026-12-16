@@ -103,7 +103,7 @@ class CaseNameServiceTest {
         when(caseData.getApplicants()).thenReturn(applicantsList);
         when(caseData.getRespondents()).thenReturn(respondentsList);
         when(caseData.getCaseTypeOfApplication()).thenReturn("C100");
-        when(featureToggleService.isCaseIssuedAfterReleaseDate(any())).thenReturn(false);
+        when(featureToggleService.isCaseDateOnOrAfterReleaseDate(any())).thenReturn(false);
 
         caseNameService.setFinalCaseName(updatedCaseData, caseData);
 
@@ -123,7 +123,7 @@ class CaseNameServiceTest {
         when(caseData.getRespondents()).thenReturn(respondentsList);
         when(caseData.getCaseTypeOfApplication()).thenReturn("C100");
         when(caseData.getIssueDate()).thenReturn(ISSUED_DATE_BEFORE);
-        when(featureToggleService.isCaseIssuedAfterReleaseDate(any())).thenReturn(false);
+        when(featureToggleService.isCaseDateOnOrAfterReleaseDate(any())).thenReturn(false);
 
         caseNameService.setFinalCaseName(updatedCaseData, caseData);
 
@@ -145,7 +145,7 @@ class CaseNameServiceTest {
         when(caseData.getCaseTypeOfApplication()).thenReturn("C100");
         when(caseData.getIssueDate()).thenReturn(ISSUED_DATE_AFTER);
         when(courtPrefixDataLoader.getPrefixForGivenEpimmsId(any())).thenReturn("WV");
-        when(featureToggleService.isCaseIssuedAfterReleaseDate(any())).thenReturn(true);
+        when(featureToggleService.isCaseDateOnOrAfterReleaseDate(any())).thenReturn(true);
 
         caseNameService.setFinalCaseName(updatedCaseData, caseData);
 
@@ -168,7 +168,7 @@ class CaseNameServiceTest {
         when(caseData.getCaseTypeOfApplication()).thenReturn("C100");
         when(caseData.getIssueDate()).thenReturn(ISSUED_DATE_AFTER);
         when(courtPrefixDataLoader.getPrefixForGivenEpimmsId(any())).thenReturn("WV");
-        when(featureToggleService.isCaseIssuedAfterReleaseDate(any())).thenReturn(true);
+        when(featureToggleService.isCaseDateOnOrAfterReleaseDate(any())).thenReturn(true);
 
         when(objectMapper.convertValue("234946", String.class))
             .thenReturn("234946");
@@ -200,7 +200,7 @@ class CaseNameServiceTest {
         when(caseData.getRespondentsFL401()).thenReturn(respondent);
         when(caseData.getCaseTypeOfApplication()).thenReturn("FL401");
         when(caseData.getIssueDate()).thenReturn(ISSUED_DATE_AFTER);
-        when(featureToggleService.isCaseIssuedAfterReleaseDate(any())).thenReturn(true);
+        when(featureToggleService.isCaseDateOnOrAfterReleaseDate(any())).thenReturn(true);
 
         caseNameService.setFinalCaseName(updatedCaseData, caseData);
 
@@ -220,7 +220,7 @@ class CaseNameServiceTest {
         when(caseData.getRespondentsFL401()).thenReturn(respondent);
         when(caseData.getCaseTypeOfApplication()).thenReturn("FL401");
         when(caseData.getIssueDate()).thenReturn(ISSUED_DATE_BEFORE);
-        when(featureToggleService.isCaseIssuedAfterReleaseDate(any())).thenReturn(false);
+        when(featureToggleService.isCaseDateOnOrAfterReleaseDate(any())).thenReturn(false);
 
         caseNameService.setFinalCaseName(updatedCaseData, caseData);
 
@@ -242,7 +242,7 @@ class CaseNameServiceTest {
         when(caseData.getCaseTypeOfApplication()).thenReturn("FL401");
         when(courtPrefixDataLoader.getPrefixForGivenEpimmsId(any())).thenReturn("WV");
         when(caseData.getIssueDate()).thenReturn(ISSUED_DATE_AFTER);
-        when(featureToggleService.isCaseIssuedAfterReleaseDate(any())).thenReturn(true);
+        when(featureToggleService.isCaseDateOnOrAfterReleaseDate(any())).thenReturn(true);
 
         caseNameService.setFinalCaseName(updatedCaseData, caseData);
 

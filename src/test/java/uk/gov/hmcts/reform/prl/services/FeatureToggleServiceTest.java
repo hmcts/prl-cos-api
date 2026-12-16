@@ -76,12 +76,12 @@ class FeatureToggleServiceTest {
         @Test
         void isCaseIssuedAfterReleaseDateReturnsTrue() {
             LocalDate caseIssueDate = LocalDate.of(2026, 2, 1);
-            assertThat(featureToggleService.isCaseIssuedAfterReleaseDate(caseIssueDate), is(true));
+            assertThat(featureToggleService.isCaseDateOnOrAfterReleaseDate(caseIssueDate), is(true));
         }
 
         @Test
         void isCaseIssuedAfterReleaseDateReturnsFalsefromNull() {
-            assertThat(featureToggleService.isCaseIssuedAfterReleaseDate(null), is(false));
+            assertThat(featureToggleService.isCaseDateOnOrAfterReleaseDate(null), is(false));
         }
     }
 }

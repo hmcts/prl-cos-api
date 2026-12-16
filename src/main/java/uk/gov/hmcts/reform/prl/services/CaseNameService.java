@@ -85,7 +85,7 @@ public class CaseNameService {
     public String getInternalCaseNameForIssueDate(
         String epimmsId, String caseName, String currentInternalCaseName, LocalDate issueDate, boolean isCAorDA) {
         String internalCaseName = caseName;
-        if (featureToggleService.isCaseIssuedAfterReleaseDate(issueDate)) {
+        if (featureToggleService.isCaseDateOnOrAfterReleaseDate(issueDate)) {
             String prefix = extractPrefixFromCurrentInternalCaseName(currentInternalCaseName);
 
             if (StringUtils.isBlank(prefix)) {

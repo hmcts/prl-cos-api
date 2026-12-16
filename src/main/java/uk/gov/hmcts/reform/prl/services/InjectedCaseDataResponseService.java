@@ -9,6 +9,8 @@ import uk.gov.hmcts.reform.ccd.client.model.metadatafields.definition.FieldTypeD
 import uk.gov.hmcts.reform.prl.enums.Roles;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,6 +24,8 @@ public class InjectedCaseDataResponseService {
     public static final String INJECTED_FIELD_ID_CASE_DETAILS_TITLE = "injectedCaseDetailsTitle";
     public static final String FIELD_TYPE_TEXT = "Text";
     public static final String FIELD_TYPE_TEXT_ID = "Text";
+    private static final String SUBMITTED_DATE_FORMAT = "yyyy-MM-dd";
+
 
     public GetCaseCallbackResponse getInjectedCallbackResponse(String authorisation, CaseData caseData) {
         String extendedCaseDetails = getInjectedCaseDetailsTitle(authorisation, caseData);
@@ -58,10 +62,22 @@ public class InjectedCaseDataResponseService {
             caseName,
             caseData.getFamilymanCaseNumber(),
             caseData.getId(),
-            caseData.getIssueDate()
+            getRelevantSwitchingDate(caseData.getIssueDate(), caseData.getDateSubmitted())
+
         );
         log.info("injectedCaseDetailsTitle:{}", injectedCaseDetailsTitle);
         return injectedCaseDetailsTitle;
+    }
+
+    private LocalDate getRelevantSwitchingDate(LocalDate issueDate, String dateSubmitted) {
+        if (issueDate != null) {
+            return  issueDate;
+        }
+        if (dateSubmitted == null) {
+            return  null;
+        }
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern(SUBMITTED_DATE_FORMAT);
+        return LocalDate.from(dateFormatter.parse(dateSubmitted));
     }
 
     private boolean isSolicitor(String authorisation) {

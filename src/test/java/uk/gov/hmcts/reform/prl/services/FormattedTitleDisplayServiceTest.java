@@ -21,7 +21,7 @@ class FormattedTitleDisplayServiceTest {
 
     @Test
     void shouldFormatTitleBeforeRelease() {
-        when(featureToggleService.isCaseIssuedAfterReleaseDate(any())).thenReturn(false);
+        when(featureToggleService.isCaseDateOnOrAfterReleaseDate(any())).thenReturn(false);
         assertEquals("## appName\n ## FamilyMan ID: familyManId\n ## Casenumber: 1234567890123456",
                      formattedTitleDisplayService.getFormattedTitleDisplay("appName", "internalName","familyManId",
                                                                            1234567890123456L, LocalDate.now()));
@@ -29,7 +29,7 @@ class FormattedTitleDisplayServiceTest {
 
     @Test
     void shouldFormatTitleBeforeReleaseNullFamilyManId() {
-        when(featureToggleService.isCaseIssuedAfterReleaseDate(any())).thenReturn(false);
+        when(featureToggleService.isCaseDateOnOrAfterReleaseDate(any())).thenReturn(false);
         assertEquals("## appName\n ## FamilyMan ID: \n ## Casenumber: 1234567890123456",
                      formattedTitleDisplayService.getFormattedTitleDisplay("appName", "internalName",null,
                                                                            1234567890123456L, LocalDate.now()));
@@ -37,7 +37,7 @@ class FormattedTitleDisplayServiceTest {
 
     @Test
     void shouldFormatTitleAfterRelease() {
-        when(featureToggleService.isCaseIssuedAfterReleaseDate(any())).thenReturn(true);
+        when(featureToggleService.isCaseDateOnOrAfterReleaseDate(any())).thenReturn(true);
         assertEquals("## internalName\n ## Casenumber: 1234567890123456", formattedTitleDisplayService
             .getFormattedTitleDisplay("appName", "internalName","familyManId", 1234567890123456L, LocalDate.now()
             ));
