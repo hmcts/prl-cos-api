@@ -109,9 +109,10 @@ public class CaseDataRespondentDetailsElementsMapper {
         try {
             return buildDateOfBirth(respondentDetails.getPersonalDetails().getApproxDateOfBirth());
         } catch (Exception e) {
-            log.warn("Unable to parse approx date of birth {} for respondent with id: {}",
-                     respondentDetails.getPersonalDetails().getApproxDateOfBirth(),
-                     respondentDetails.getId());
+            // Date parsing exceptions can include the original input in their messages.
+            var logException = new IllegalArgumentException("Date parsing failed (" + e.getClass().getSimpleName() + ")");
+            logException.setStackTrace(e.getStackTrace());
+            log.warn("Unable to parse respondent's approximate date of birth", logException);
             return null;
         }
     }

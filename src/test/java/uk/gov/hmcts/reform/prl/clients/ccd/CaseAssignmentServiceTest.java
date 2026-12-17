@@ -51,7 +51,6 @@ import uk.gov.hmcts.reform.prl.services.barrister.BarristerRemoveService;
 import uk.gov.hmcts.reform.prl.services.caseflags.PartyLevelCaseFlagsService;
 import uk.gov.hmcts.reform.prl.utils.BarristerHelper;
 import uk.gov.hmcts.reform.prl.utils.ElementUtils;
-import uk.gov.hmcts.reform.prl.utils.MaskEmail;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -100,8 +99,6 @@ class CaseAssignmentServiceTest {
     private AuthTokenGenerator tokenGenerator;
     @Mock
     private OrganisationService organisationService;
-    @Mock
-    private MaskEmail maskEmail;
     @Mock
     private FeatureToggleService featureToggleService;
     @Mock
@@ -317,7 +314,6 @@ class CaseAssignmentServiceTest {
             tokenGenerator,
             organisationService,
             roleAssignmentService,
-            maskEmail,
             objectMapper,
             featureToggleService,
             barristerHelper,
@@ -1049,7 +1045,6 @@ class CaseAssignmentServiceTest {
             tokenGenerator,
             organisationService,
             roleAssignmentService,
-            maskEmail,
             objectMapper,
             featureToggleService,
             barristerHelper,
@@ -1080,7 +1075,6 @@ class CaseAssignmentServiceTest {
             tokenGenerator,
             organisationService,
             roleAssignmentService,
-            maskEmail,
             objectMapper,
             featureToggleService,
             barristerHelper,
@@ -1178,7 +1172,6 @@ class CaseAssignmentServiceTest {
             tokenGenerator,
             organisationService,
             roleAssignmentService,
-            maskEmail,
             objectMapper,
             featureToggleService,
             barristerHelper,
@@ -1210,7 +1203,6 @@ class CaseAssignmentServiceTest {
             tokenGenerator,
             organisationService,
             roleAssignmentService,
-            maskEmail,
             objectMapper,
             featureToggleService,
             barristerHelper,
@@ -1337,7 +1329,6 @@ class CaseAssignmentServiceTest {
             tokenGenerator,
             organisationService,
             roleAssignmentService,
-            maskEmail,
             objectMapper,
             featureToggleService,
             barristerHelper,

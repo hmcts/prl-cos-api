@@ -17,7 +17,6 @@ import uk.gov.hmcts.reform.prl.models.email.EmailTemplateNames;
 import uk.gov.hmcts.reform.prl.services.EmailService;
 import uk.gov.hmcts.reform.prl.services.FeatureToggleService;
 import uk.gov.hmcts.reform.prl.utils.CommonUtils;
-import uk.gov.hmcts.reform.prl.utils.MaskEmail;
 
 import java.util.function.Function;
 
@@ -33,7 +32,6 @@ import static uk.gov.hmcts.reform.prl.models.email.EmailTemplateNames.CA_DA_REMO
 @Component
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 public class BarristerChangeEventHandler {
-    private final MaskEmail maskEmail;
     @Value("${xui.url}")
     private String manageCaseUrl;
 
@@ -59,17 +57,22 @@ public class BarristerChangeEventHandler {
         AllocatedBarrister allocatedBarrister = caseData.getAllocatedBarrister();
         String email = emailToSend.apply(allocatedBarrister);
         if (email != null) {
-            log.info("Event: {} - For case id {}, sending email to {}",
+            log.info("Sending {} notification for case {} using template {}",
                      event.getTypeOfEvent().getDisplayedValue(),
                      caseData.getId(),
-                     maskEmail.mask(email));
+                     emailTemplateName);
 
-            ignoreAndLogNotificationFailures(() -> emailService.send(
-                email,
-                emailTemplateName,
-                buildEmailBarrister(caseData, allocatedBarrister.getSolicitorFullName()),
-                getPreferenceLanguage(caseData)
-            ));
+            try {
+                emailService.send(
+                    email,
+                    emailTemplateName,
+                    buildEmailBarrister(caseData, allocatedBarrister.getSolicitorFullName()),
+                    getPreferenceLanguage(caseData)
+                );
+            } catch (GovUkNotificationException e) {
+                log.error("Failed to send barrister notification for case {} using template {}",
+                          caseData.getId(), emailTemplateName);
+            }
         } else {
             log.info(
                 "Unable to send email to {} as the they don't have any email address for case id {}",
@@ -101,13 +104,5 @@ public class BarristerChangeEventHandler {
             .caseLink(manageCaseUrl + URL_STRING + caseData.getId())
             .issueDate(CommonUtils.formatDate(D_MMM_YYYY, caseData.getIssueDate()))
             .build();
-    }
-
-    private void ignoreAndLogNotificationFailures(Runnable emailTask) {
-        try {
-            emailTask.run();
-        } catch (GovUkNotificationException e) {
-            log.error(e.getMessage(), e);
-        }
     }
 }
