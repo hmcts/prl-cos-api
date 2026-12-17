@@ -13,7 +13,6 @@ import uk.gov.hmcts.reform.prl.models.complextypes.PartyDetails;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
 import uk.gov.hmcts.reform.prl.services.caseaccess.AssignCaseAccessService;
 import uk.gov.hmcts.reform.prl.utils.CaseUtils;
-import uk.gov.hmcts.reform.prl.utils.MaskEmail;
 
 import java.util.HashMap;
 import java.util.List;
@@ -33,7 +32,6 @@ public class RespondentOrgPolicyService {
 
     private final OrganisationService organisationService;
 
-    private final MaskEmail maskEmail;
 
     /**
      * Updates caRespondent{n}Policy.Organisation based on respondent solicitor org.
@@ -142,7 +140,7 @@ public class RespondentOrgPolicyService {
         String solicitorEmail = respondent.getSolicitorEmail();
         Optional<String> userIdOpt = organisationService.findUserByEmail(solicitorEmail);
         if (userIdOpt.isEmpty()) {
-            log.warn("Unable to resolve IDAM user for respondent solicitor {} on case {}", maskEmail.mask(solicitorEmail), caseId);
+            log.warn("Unable to resolve IDAM user for respondent solicitor role {} on case {}", assignedRole, caseId);
             return;
         }
         String assigneeUserId = userIdOpt.get();
