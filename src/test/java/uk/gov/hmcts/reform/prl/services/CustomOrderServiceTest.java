@@ -33,6 +33,7 @@ import uk.gov.hmcts.reform.prl.models.common.dynamic.DynamicMultiselectListEleme
 import uk.gov.hmcts.reform.prl.models.complextypes.ApplicantChild;
 import uk.gov.hmcts.reform.prl.models.complextypes.Child;
 import uk.gov.hmcts.reform.prl.models.complextypes.ChildDetailsRevised;
+import uk.gov.hmcts.reform.prl.models.complextypes.ChildrenAndApplicantRelation;
 import uk.gov.hmcts.reform.prl.models.complextypes.ChildrenAndRespondentRelation;
 import uk.gov.hmcts.reform.prl.models.complextypes.PartyDetails;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
@@ -70,6 +71,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.CUSTOM_ORDER_NAME_OPTION;
+import static uk.gov.hmcts.reform.prl.utils.ElementUtils.element;
 
 @ExtendWith(MockitoExtension.class)
 class CustomOrderServiceTest {
@@ -1103,6 +1105,41 @@ class CustomOrderServiceTest {
     }
 
     // ========== Tests for RESPONDENT RELATIONSHIP FROM RELATIONS ==========
+
+    @ParameterizedTest(name = "Party relationships resolve when name matches: {0}, ID matches: {1}")
+    @CsvSource({"true, false", "false, true", "false, false"})
+    void shouldPopulateRelationshipsFromCurrentAndLegacyPartyDetails(boolean nameMatches, boolean idMatches) throws IOException {
+        long caseId = 1234567890123456L;
+        UUID applicantId = UUID.randomUUID();
+        UUID respondentId = UUID.randomUUID();
+        PartyDetails applicant = PartyDetails.builder().firstName("Mary").lastName("Richards").build();
+        PartyDetails respondent = PartyDetails.builder().firstName("David").lastName("Williams").build();
+        ChildrenAndApplicantRelation applicantRelation = ChildrenAndApplicantRelation.builder()
+            .applicantId(idMatches ? applicantId.toString() : "legacy-applicant-id")
+            .applicantFullName(nameMatches ? "Mary Richards" : "Mary Smith")
+            .childAndApplicantRelation(RelationshipsEnum.mother)
+            .build();
+        ChildrenAndRespondentRelation respondentRelation = ChildrenAndRespondentRelation.builder()
+            .respondentId(idMatches ? respondentId.toString() : "legacy-respondent-id")
+            .respondentFullName(nameMatches ? "David Williams" : "David Jones")
+            .childAndRespondentRelation(RelationshipsEnum.father)
+            .build();
+        CaseData caseData = CaseData.builder()
+            .id(caseId)
+            .applicants(List.of(element(applicantId, applicant)))
+            .respondents(List.of(element(respondentId, respondent)))
+            .relations(Relations.builder()
+                           .childAndApplicantRelations(List.of(element(applicantRelation)))
+                           .childAndRespondentRelations(List.of(element(respondentRelation)))
+                           .build())
+            .build();
+        when(poiTlDocxRenderer.render(any(), placeholdersCaptor.capture())).thenReturn(new byte[]{1, 2, 3});
+
+        customOrderService.renderHeaderPreview(caseId, caseData, null);
+
+        assertEquals("Mother", placeholdersCaptor.getValue().get("applicant1RelationshipToChild"));
+        assertEquals("Father", placeholdersCaptor.getValue().get("respondent1RelationshipToChild"));
+    }
 
     @Test
     void testRespondentRelationship_fromRelationsData_matchByName() throws IOException {
@@ -2366,13 +2403,13 @@ class CustomOrderServiceTest {
     // ========== Tests for findRelationshipFromOldModel ==========
 
     @Test
-    void testRespondentRelationship_fromOldChildrenModel() throws IOException {
+    void testPartyRelationships_fromOldChildrenModel() throws IOException {
         Long caseId = 1234567890123456L;
 
-        // Old children model with respondentsRelationshipToChild
         Child oldChild = Child.builder()
             .firstName("Tommy")
             .lastName("Test")
+            .applicantsRelationshipToChild(RelationshipsEnum.mother)
             .respondentsRelationshipToChild(RelationshipsEnum.father)
             .build();
 
@@ -2382,6 +2419,7 @@ class CustomOrderServiceTest {
             .build();
 
         CaseData caseData = CaseData.builder()
+            .applicants(List.of(element(PartyDetails.builder().firstName("Mary").lastName("Richards").build())))
             .respondents(List.of(Element.<PartyDetails>builder().value(respondent).build()))
             .children(List.of(Element.<Child>builder().value(oldChild).build()))
             .build();
@@ -2392,6 +2430,7 @@ class CustomOrderServiceTest {
         customOrderService.renderHeaderPreview(caseId, caseData, null);
 
         Map<String, Object> placeholders = placeholdersCaptor.getValue();
+        assertEquals("Mother", placeholders.get("applicant1RelationshipToChild"));
         assertEquals("Father", placeholders.get("respondent1RelationshipToChild"));
     }
 
