@@ -36,7 +36,7 @@ public class OsCourtFinderService {
         if (postcode == null || postcode.isEmpty()) {
             throw new IllegalArgumentException("postcode is null or empty");
         }
-        log.info("C100 court allocation started: postcode={}", postcode);
+        log.info("C100 court allocation started");
         String normalisedPostcode = postcode.strip().toUpperCase(Locale.ROOT);
         List<LocalAuthorityCourt> localAuthorityCourtList = localAuthorityCourtDataLoader.getLocalAuthorityCourtList();
         // first check if the postcode is from specific post codes otherwise use os api to get local custodian code
@@ -47,8 +47,7 @@ public class OsCourtFinderService {
 
         boolean postcodeOverride = selectedLocalAuthorityCourt.isPresent();
         if (postcodeOverride) {
-            log.info("C100 court allocation matched postcode override: postcode={}, configuredPostcodePrefixes={}",
-                     postcode, selectedLocalAuthorityCourt.get().getSpecificPostCodes());
+            log.info("C100 court allocation matched postcode override");
         }
         if (selectedLocalAuthorityCourt.isEmpty()) {
             String localCustodianCode = getLocalCustodianCodeByPostCode(postcode);
@@ -58,28 +57,24 @@ public class OsCourtFinderService {
                     .findFirst();
             }
             if (selectedLocalAuthorityCourt.isEmpty()) {
-                log.warn("C100 court allocation found no local-authority mapping: postcode={}, localCustodianCode={}",
-                         postcode, localCustodianCode);
+                log.warn("C100 court allocation found no local-authority mapping: localCustodianCode={}", localCustodianCode);
             }
         }
         if (selectedLocalAuthorityCourt.isPresent()) {
             LocalAuthorityCourt mapping = selectedLocalAuthorityCourt.get();
-            log.info("C100 court allocation mapping selected: postcode={}, source={}, localCustodianCode={}, "
+            log.info("C100 court allocation mapping selected: source={}, localCustodianCode={}, "
                          + "localAuthority={}, configuredCourtName={}, epimmsId={}",
-                     postcode, postcodeOverride ? "postcode override" : "OS local authority", mapping.getLocalCustodianCode(),
+                     postcodeOverride ? "postcode override" : "OS local authority", mapping.getLocalCustodianCode(),
                      mapping.getLocalAuthority(), mapping.getRefDataCourtName(), mapping.getEpimmsId());
             Optional<CourtVenue> courtVenue = locationRefDataService.getCourtDetailsFromEpimmsId(
                 mapping.getEpimmsId(),
                 systemUserService.getSysUserToken()
             );
             if (courtVenue.isPresent()) {
-                log.info("Resolved court from OS and RefData: postcode={}, epimmsId={}, siteName={}, courtName={}",
-                         postcode, courtVenue.get().getCourtEpimmsId(), courtVenue.get().getSiteName(),
-                         courtVenue.get().getCourtName());
+                log.info("Found C100 court venue with EPIMMS ID {}", courtVenue.get().getCourtEpimmsId());
                 return courtVenue.get();
             }
-            log.warn("C100 court allocation found no RefData family court venue: postcode={}, epimmsId={}",
-                     postcode, mapping.getEpimmsId());
+            log.warn("C100 court allocation found no RefData family court venue: epimmsId={}", mapping.getEpimmsId());
         }
 
         return null;
@@ -87,34 +82,34 @@ public class OsCourtFinderService {
 
     public String getLocalCustodianCodeByPostCode(String postCode) throws NotFoundException {
         OsPlacesResponse osPlacesResponse;
-        log.info("OS postcode lookup started: postcode={}", postCode);
+        log.info("OS postcode lookup started");
         try {
             osPlacesResponse = osCourtFinderApi.findCouncilByPostcode(postCode);
         } catch (Exception e) {
-            log.error("OS postcode lookup failed: postcode={}", postCode, e);
+            log.info("Ordnance Survey local custodian lookup failed (exception type: {})", e.getClass().getSimpleName());
             throw new OsCourtLookupException(e);
         }
         if (osPlacesResponse != null && !isEmpty(osPlacesResponse.getResults())) {
             List<String> localAuthorities = osPlacesResponse.getResults().stream()
                 .map(Result::getDpa)
                 .filter(Objects::nonNull)
-                .map(dpa -> String.format("postcode=%s, localCustodianCode=%s, localAuthority=%s",
-                                         dpa.getPostcode(), dpa.getLocalCustodianCode(), dpa.getLocalCustodianCodeDescription()))
+                .map(dpa -> String.format("localCustodianCode=%s, localAuthority=%s",
+                                         dpa.getLocalCustodianCode(), dpa.getLocalCustodianCodeDescription()))
                 .distinct()
                 .toList();
-            log.info("OS postcode lookup response: postcode={}, resultCount={}, localAuthorities={}",
-                     postCode, osPlacesResponse.getResults().size(), localAuthorities);
+            log.info("OS postcode lookup response: resultCount={}, localAuthorities={}",
+                     osPlacesResponse.getResults().size(), localAuthorities);
             List<Result> filteredResultList = osPlacesResponse.getResults().stream()
                 .filter(result -> StringUtils.isNotEmpty(result.getDpa().getLocalCustodianCodeDescription()))
                 .toList();
             if (CollectionUtils.isNotEmpty(filteredResultList)) {
                 Dpa selectedAddress = filteredResultList.getFirst().getDpa();
-                log.info("OS local authority selected: postcode={}, localCustodianCode={}, localAuthority={}",
-                         postCode, selectedAddress.getLocalCustodianCode(), selectedAddress.getLocalCustodianCodeDescription());
+                log.info("OS local authority selected: localCustodianCode={}, localAuthority={}",
+                         selectedAddress.getLocalCustodianCode(), selectedAddress.getLocalCustodianCodeDescription());
                 return selectedAddress.getLocalCustodianCode();
             }
         }
-        log.warn("OS postcode lookup found no usable local authority: postcode={}", postCode);
+        log.warn("OS postcode lookup found no usable local authority");
         return null;
     }
 

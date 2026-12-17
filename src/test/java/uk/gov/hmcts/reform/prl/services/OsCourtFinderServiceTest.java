@@ -1,5 +1,6 @@
 package uk.gov.hmcts.reform.prl.services;
 
+import ch.qos.logback.classic.Logger;
 import javassist.NotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -9,7 +10,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.LoggerFactory;
 import uk.gov.hmcts.reform.prl.clients.os.OsCourtFinderApi;
+import uk.gov.hmcts.reform.prl.controllers.testingsupport.TestLogAppender;
 import uk.gov.hmcts.reform.prl.exception.OsCourtLookupException;
 import uk.gov.hmcts.reform.prl.models.LocalAuthorityCourt;
 import uk.gov.hmcts.reform.prl.models.court.CourtVenue;
@@ -26,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -151,6 +155,40 @@ class OsCourtFinderServiceTest {
     void returnsNullWhenOsResponseIsEmpty() throws Exception {
         when(osCourtFinderApi.findCouncilByPostcode("SA1 2FA")).thenReturn(OsPlacesResponse.builder().build());
         assertNull(osCourtFinderService.getLocalCustodianCodeByPostCode("SA1 2FA"));
+    }
+
+    @Test
+    void propagatesOsFailureWithoutLoggingSensitiveDetails() throws NotFoundException {
+        Logger logger = (Logger) LoggerFactory.getLogger(OsCourtFinderService.class);
+        TestLogAppender appender = new TestLogAppender();
+        appender.start();
+        logger.addAppender(appender);
+        String postcode = "EC2A2AB";
+        IllegalStateException failure = new IllegalStateException("Lookup failed for " + postcode + "?key=test-api-key");
+        when(osCourtFinderApi.findCouncilByPostcode(postcode)).thenThrow(failure);
+
+        try {
+            OsCourtLookupException exception = assertThrows(OsCourtLookupException.class,
+                () -> osCourtFinderService.getLocalCustodianCodeByPostCode(postcode));
+
+            assertSame(failure, exception.getCause());
+            assertTrue(appender.getEvents().stream().anyMatch(event -> event.getFormattedMessage().equals(
+                "Ordnance Survey local custodian lookup failed (exception type: IllegalStateException)")));
+            assertTrue(appender.getEvents().stream().noneMatch(event -> event.getFormattedMessage().contains(postcode)
+                || event.getFormattedMessage().contains("test-api-key")
+                || event.getFormattedMessage().contains("Lookup failed for")));
+            appender.getEvents().forEach(event -> assertNull(event.getThrowableProxy()));
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
+        }
+    }
+
+    @Test
+    void shouldReturnNullIfOsApiReturnNull() throws NotFoundException {
+        when(osCourtFinderApi.findCouncilByPostcode("EC2A2AB")).thenReturn(null);
+
+        assertNull(osCourtFinderService.getLocalCustodianCodeByPostCode("EC2A2AB"));
     }
 
     private OsPlacesResponse osResponse(String code, String description) {
