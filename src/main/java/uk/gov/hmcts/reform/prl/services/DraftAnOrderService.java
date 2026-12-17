@@ -74,6 +74,7 @@ import uk.gov.hmcts.reform.prl.models.user.UserRoles;
 import uk.gov.hmcts.reform.prl.models.wa.WaMapper;
 import uk.gov.hmcts.reform.prl.services.dynamicmultiselectlist.DynamicMultiSelectListService;
 import uk.gov.hmcts.reform.prl.services.hearings.HearingService;
+import uk.gov.hmcts.reform.prl.services.manageorders.ManageOrdersRepresentationAndAttendanceService;
 import uk.gov.hmcts.reform.prl.services.time.Time;
 import uk.gov.hmcts.reform.prl.utils.CaseUtils;
 import uk.gov.hmcts.reform.prl.utils.ElementUtils;
@@ -233,6 +234,7 @@ public class DraftAnOrderService {
     private final HearingService hearingService;
     private final RoleAssignmentService roleAssignmentService;
     private final PopulateRichTextFieldsService populateRichTextFieldsService;
+    private final ManageOrdersRepresentationAndAttendanceService manageOrdersRepresentationAndAttendanceService;
 
     private static final String DRAFT_ORDER_COLLECTION = "draftOrderCollection";
     private static final String ORDER_NAME = "orderName";
@@ -1029,6 +1031,7 @@ public class DraftAnOrderService {
                 String.valueOf(selectedOrder.getOrderType()),
                 caseData) ? Yes : No);
         populateDraftOrderInformations(caseDataMap, selectedOrder);
+        manageOrdersRepresentationAndAttendanceService.populateCaseDataForRepresentationAndAttendance(caseData, caseDataMap, selectedOrder);
         caseDataMap.put("c21OrderOptions", selectedOrder.getC21OrderOptions());
         caseDataMap.put("furtherDirectionsIfRequired", selectedOrder.getFurtherDirectionsIfRequired());
         caseDataMap.put("furtherInformationIfRequired", selectedOrder.getFurtherInformationIfRequired());
@@ -1383,6 +1386,9 @@ public class DraftAnOrderService {
                 .isTheOrderAboutChildren(caseData.getManageOrders().getIsTheOrderAboutChildren())
                 .childOption(manageOrderService.getChildOption(caseData))
                 .partiesAndRepresentation(caseData.getManageOrders().getPartiesAndRepresentation())
+                .didRespondentAttend(caseData.getManageOrders().getDidRespondentAttend())
+                .wasRespondentRepresented(caseData.getManageOrders().getWasRespondentRepresented())
+                .termsOfOrderExplainedByCourt(caseData.getManageOrders().getTermsOfOrderExplainedByCourt())
                 .orderDirections(caseData.getManageOrders().getOrderDirections())
                 .orderDirectionsRtf(StringUtils.isNotBlank(caseData.getManageOrders().getOrderDirectionsRtf())
                                         ? caseData.getManageOrders().getOrderDirectionsRtf()

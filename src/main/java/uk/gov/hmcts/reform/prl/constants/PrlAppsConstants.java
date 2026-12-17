@@ -1130,4 +1130,12 @@ public class PrlAppsConstants {
     public static final String NOT_TO_SEND_DOCUMENTS = "If the applicant does not have solicitors, this order does not prevent you"
         + " from sending documents in respect of these or any other proceedings directly to them. If the applicant has solicitors,"
         + " you should send any documents to the solicitors.";
+
+    public static final String TERMS_OF_ORDER_EXPLAINED_BY_COURT = "termsOfOrderExplainedByCourt";
+    public static final String WAS_RESPONDENT_REPRESENTED = "wasRespondentRepresented";
+    public static final String DID_RESPONDENT_ATTEND = "didRespondentAttend";
+    public static final String TERMS_OF_ORDER_EXPLAINED_BY_COURT_DEFAULT_TEXT = """
+        The court explained the terms of the order to the respondent.
+
+        The court was satisfied that the respondent understood the terms of the order.""";
 }
