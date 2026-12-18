@@ -3,7 +3,8 @@ package uk.gov.hmcts.reform.prl.utils;
 public class LogSanitiser {
     private static final int MAX_LENGTH = 2000;
 
-    private LogSanitiser() {}
+    private LogSanitiser() {
+    }
 
     public static String sanitise(String input) {
         if (input == null) {
@@ -21,5 +22,4 @@ public class LogSanitiser {
 
         return sanitised;
     }
-
 }
