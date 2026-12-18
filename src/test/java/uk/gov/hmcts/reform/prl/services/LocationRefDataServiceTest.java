@@ -2,13 +2,17 @@ package uk.gov.hmcts.reform.prl.services;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import feign.FeignException;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
 import uk.gov.hmcts.reform.prl.clients.LocationRefDataApi;
@@ -34,9 +38,9 @@ import static uk.gov.hmcts.reform.prl.constants.PrlAppsConstants.FAMILY_COURT_TY
 import static uk.gov.hmcts.reform.prl.services.LocationRefDataService.MIDLANDS;
 import static uk.gov.hmcts.reform.prl.services.LocationRefDataService.SCOTLAND;
 
-@RunWith(MockitoJUnitRunner.Silent.class)
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 public class LocationRefDataServiceTest {
-
 
     @InjectMocks
     private LocationRefDataService locationRefDataService;
@@ -54,7 +58,7 @@ public class LocationRefDataServiceTest {
     private FeatureToggleService featureToggleService;
 
 
-    @Before
+    @BeforeEach
     public void setUp() {
         when(authTokenGenerator.generate()).thenReturn("");
         ReflectionTestUtils.setField(locationRefDataService,"courtsToFilter", "1:email,2:email,3:email,4:email");
@@ -179,7 +183,6 @@ public class LocationRefDataServiceTest {
 
     @Test
     public void testGetCourtDisplayEntryFromEpimmsIdForFeatureEnabled() {
-        when(featureToggleService.isOsCourtLookupFeatureEnabled()).thenReturn(true);
         when(locationRefDataApi.getCourtDetailsByService(Mockito.anyString(),Mockito.anyString(),Mockito.anyString()))
             .thenReturn(CourtDetails.builder()
                             .courtVenues(List.of(CourtVenue.builder().region("r").regionId("id").courtName("1")
@@ -193,23 +196,8 @@ public class LocationRefDataServiceTest {
 
     @Test
     public void testGetCourtDisplayEntryFromEpimmsIdForFeatureEnabledAndNoCourtFound() {
-        when(featureToggleService.isOsCourtLookupFeatureEnabled()).thenReturn(true);
         when(locationRefDataApi.getCourtDetailsByService(Mockito.anyString(),Mockito.anyString(),Mockito.anyString()))
             .thenReturn(null);
-        DynamicListElement dynamicListElement = locationRefDataService.getDisplayEntryFromEpimmsId("2", "test");
-        assertEquals(DynamicListElement.EMPTY.getCode(), dynamicListElement.getCode());
-    }
-
-    @Test
-    public void testGetCourtDisplayEntryFromEpimmsIdForFeatureDisabled() {
-        when(featureToggleService.isOsCourtLookupFeatureEnabled()).thenReturn(false);
-        when(locationRefDataApi.getCourtDetailsByService(Mockito.anyString(),Mockito.anyString(),Mockito.anyString()))
-            .thenReturn(CourtDetails.builder()
-                            .courtVenues(List.of(CourtVenue.builder().region("r").regionId("id").courtName("1")
-                                                     .region("test").siteName("test").postcode("123")
-                                                     .courtEpimmsId("2")
-                                                     .courtTypeId(FAMILY_COURT_TYPE_ID).build()))
-                            .build());
         DynamicListElement dynamicListElement = locationRefDataService.getDisplayEntryFromEpimmsId("2", "test");
         assertEquals(DynamicListElement.EMPTY.getCode(), dynamicListElement.getCode());
     }
@@ -356,4 +344,50 @@ public class LocationRefDataServiceTest {
         assertEquals(MIDLANDS, caseManagementLocation.getRegionName());
         assertEquals("2", caseManagementLocation.getRegion());
     }
+
+    @Test
+    public void testCourtOnboardedWhenConfiguredWithoutEmail() {
+        for (String configuration : List.of("234946", "234946:", "234946:   ", " 123456:offline@example.test, 234946 ")) {
+            ReflectionTestUtils.setField(locationRefDataService, "courtsToFilter", configuration);
+            assertTrue(configuration, locationRefDataService.isCourtOnboarded("234946"));
+        }
+    }
+
+    @Test
+    public void testCourtWithConfiguredEmailIsOffline() {
+        ReflectionTestUtils.setField(locationRefDataService, "courtsToFilter", "234946:offline@example.test,195520");
+        assertFalse(locationRefDataService.isCourtOnboarded("234946"));
+        assertTrue(locationRefDataService.isCourtOnboarded("195520"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "234946,234946:offline@example.test",
+        "234946:offline@example.test,234946"
+    })
+    public void testOfflineConfigurationTakesPrecedenceForDuplicateCourtIds(String configuration) {
+        ReflectionTestUtils.setField(locationRefDataService, "courtsToFilter", configuration);
+        assertFalse(configuration, locationRefDataService.isCourtOnboarded("234946"));
+    }
+
+    @Test
+    public void testCourtOnboardingRequiresAnExactConfiguredId() {
+        ReflectionTestUtils.setField(locationRefDataService, "courtsToFilter", "234946,195520:offline@example.test");
+        assertFalse(locationRefDataService.isCourtOnboarded("23494"));
+        assertFalse(locationRefDataService.isCourtOnboarded("999999"));
+        assertTrue(locationRefDataService.isCourtOnboarded(" 234946 "));
+    }
+
+    @Test
+    public void testCourtOnboardingWithMissingConfigurationOrId() {
+        for (String configuration : new String[]{null, "", "   "}) {
+            ReflectionTestUtils.setField(locationRefDataService, "courtsToFilter", configuration);
+            assertFalse(locationRefDataService.isCourtOnboarded("234946"));
+        }
+        ReflectionTestUtils.setField(locationRefDataService, "courtsToFilter", "234946");
+        for (String courtId : new String[]{null, "", "   "}) {
+            assertFalse(locationRefDataService.isCourtOnboarded(courtId));
+        }
+    }
+
 }
