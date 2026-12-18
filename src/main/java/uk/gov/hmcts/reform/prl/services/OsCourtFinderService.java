@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.prl.clients.os.OsCourtFinderApi;
 import uk.gov.hmcts.reform.prl.exception.OsCourtLookupException;
 import uk.gov.hmcts.reform.prl.models.LocalAuthorityCourt;
+import uk.gov.hmcts.reform.prl.models.court.C100CourtLookupResult;
 import uk.gov.hmcts.reform.prl.models.court.CourtVenue;
 import uk.gov.hmcts.reform.prl.models.ordnancesurvey.Dpa;
 import uk.gov.hmcts.reform.prl.models.ordnancesurvey.OsPlacesResponse;
@@ -33,7 +34,11 @@ public class OsCourtFinderService {
     private final LocationRefDataService locationRefDataService;
 
     public CourtVenue getC100NearestFamilyCourt(String postcode) throws NotFoundException {
-        if (postcode == null || postcode.isEmpty()) {
+        return lookupC100Court(postcode).court();
+    }
+
+    public C100CourtLookupResult lookupC100Court(String postcode) throws NotFoundException {
+        if (StringUtils.isEmpty(postcode)) {
             throw new IllegalArgumentException("postcode is null or empty");
         }
         log.info("C100 court allocation started");
@@ -51,33 +56,33 @@ public class OsCourtFinderService {
         }
         if (selectedLocalAuthorityCourt.isEmpty()) {
             String localCustodianCode = getLocalCustodianCodeByPostCode(postcode);
-            if (localCustodianCode != null) {
-                selectedLocalAuthorityCourt = localAuthorityCourtList.stream()
-                    .filter(court -> court.getLocalCustodianCode().equals(localCustodianCode))
-                    .findFirst();
+            if (localCustodianCode == null) {
+                return new C100CourtLookupResult(null, false);
             }
+            selectedLocalAuthorityCourt = localAuthorityCourtList.stream()
+                .filter(court -> court.getLocalCustodianCode().equals(localCustodianCode))
+                .findFirst();
             if (selectedLocalAuthorityCourt.isEmpty()) {
                 log.warn("C100 court allocation found no local-authority mapping: localCustodianCode={}", localCustodianCode);
+                return new C100CourtLookupResult(null, true);
             }
         }
-        if (selectedLocalAuthorityCourt.isPresent()) {
-            LocalAuthorityCourt mapping = selectedLocalAuthorityCourt.get();
-            log.info("C100 court allocation mapping selected: source={}, localCustodianCode={}, "
-                         + "localAuthority={}, configuredCourtName={}, epimmsId={}",
-                     postcodeOverride ? "postcode override" : "OS local authority", mapping.getLocalCustodianCode(),
-                     mapping.getLocalAuthority(), mapping.getRefDataCourtName(), mapping.getEpimmsId());
-            Optional<CourtVenue> courtVenue = locationRefDataService.getCourtDetailsFromEpimmsId(
-                mapping.getEpimmsId(),
-                systemUserService.getSysUserToken()
-            );
-            if (courtVenue.isPresent()) {
-                log.info("Found C100 court venue with EPIMMS ID {}", courtVenue.get().getCourtEpimmsId());
-                return courtVenue.get();
-            }
-            log.warn("C100 court allocation found no RefData family court venue: epimmsId={}", mapping.getEpimmsId());
+        LocalAuthorityCourt mapping = selectedLocalAuthorityCourt.get();
+        log.info("C100 court allocation mapping selected: source={}, localCustodianCode={}, "
+                     + "localAuthority={}, configuredCourtName={}, epimmsId={}",
+                 postcodeOverride ? "postcode override" : "OS local authority", mapping.getLocalCustodianCode(),
+                 mapping.getLocalAuthority(), mapping.getRefDataCourtName(), mapping.getEpimmsId());
+        Optional<CourtVenue> courtVenue = locationRefDataService.getCourtDetailsFromEpimmsId(
+            mapping.getEpimmsId(),
+            systemUserService.getSysUserToken()
+        );
+        if (courtVenue.isPresent()) {
+            log.info("Found C100 court venue with EPIMMS ID {}", courtVenue.get().getCourtEpimmsId());
+            return new C100CourtLookupResult(courtVenue.get(), false);
         }
+        log.warn("C100 court allocation found no RefData family court venue: epimmsId={}", mapping.getEpimmsId());
 
-        return null;
+        return new C100CourtLookupResult(null, false);
     }
 
     public String getLocalCustodianCodeByPostCode(String postCode) throws NotFoundException {

@@ -659,6 +659,22 @@ public class CaseControllerTest {
     }
 
     @Test
+    public void testCourtOnboardingEndpointReturnsLegacyStatusWhenLocalAuthorityIsUnmapped() throws Exception {
+        when(authorisationService.isAuthorized(AUTH_TOKEN, SERV_AUTH_TOKEN)).thenReturn(true);
+        when(courtFinderService.getC100CourtOnboardingStatus("G206HQ"))
+            .thenReturn(CourtOnboardingResponse.builder().onboarded(false).build());
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(caseController).build();
+
+        mockMvc.perform(get("/search/{postcode}/onboarding", "G206HQ")
+                            .header("Authorization", AUTH_TOKEN)
+                            .header(PrlAppsConstants.SERVICE_AUTHORIZATION_HEADER, SERV_AUTH_TOKEN))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.epimmsId").doesNotExist())
+            .andExpect(jsonPath("$.courtName").doesNotExist())
+            .andExpect(jsonPath("$.onboarded").value(false));
+    }
+
+    @Test
     public void testCourtOnboardingEndpointReturnsNotFound() throws Exception {
         when(authorisationService.isAuthorized(AUTH_TOKEN, SERV_AUTH_TOKEN)).thenReturn(true);
         when(courtFinderService.getC100CourtOnboardingStatus("SA1 2FA"))

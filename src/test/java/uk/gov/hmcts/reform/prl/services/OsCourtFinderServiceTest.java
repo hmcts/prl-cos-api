@@ -15,6 +15,7 @@ import uk.gov.hmcts.reform.prl.clients.os.OsCourtFinderApi;
 import uk.gov.hmcts.reform.prl.controllers.testingsupport.TestLogAppender;
 import uk.gov.hmcts.reform.prl.exception.OsCourtLookupException;
 import uk.gov.hmcts.reform.prl.models.LocalAuthorityCourt;
+import uk.gov.hmcts.reform.prl.models.court.CourtOnboardingResponse;
 import uk.gov.hmcts.reform.prl.models.court.CourtVenue;
 import uk.gov.hmcts.reform.prl.models.ordnancesurvey.Dpa;
 import uk.gov.hmcts.reform.prl.models.ordnancesurvey.OsPlacesResponse;
@@ -26,10 +27,12 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -112,6 +115,35 @@ class OsCourtFinderServiceTest {
         verifyNoInteractions(locationRefDataService, systemUserService);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"G206HQ", "G20 6HQ"})
+    void routesRecognisedPostcodeWithoutBundledCsvMappingToLegacy(String postcode) throws Exception {
+        OsCourtFinderService service = new OsCourtFinderService(
+            systemUserService, osCourtFinderApi, new LocalAuthorityCourtDataLoader(new CsvReader()), locationRefDataService);
+        CourtFinderService courtFinder = new CourtFinderService(service, locationRefDataService, systemUserService);
+        when(osCourtFinderApi.findCouncilByPostcode(postcode)).thenReturn(osResponse("9067", "GLASGOW CITY"));
+
+        CourtOnboardingResponse response = courtFinder.getC100CourtOnboardingStatus(postcode);
+
+        assertFalse(response.isOnboarded());
+        assertNull(response.getEpimmsId());
+        assertNull(response.getCourtName());
+        verify(osCourtFinderApi).findCouncilByPostcode(postcode);
+        verifyNoInteractions(locationRefDataService, systemUserService);
+    }
+
+    @Test
+    void rejectsUnknownPostcodeInsteadOfRoutingToLegacy() throws Exception {
+        OsCourtFinderService service = new OsCourtFinderService(
+            systemUserService, osCourtFinderApi, new LocalAuthorityCourtDataLoader(new CsvReader()), locationRefDataService);
+        CourtFinderService courtFinder = new CourtFinderService(service, locationRefDataService, systemUserService);
+        when(osCourtFinderApi.findCouncilByPostcode("ZZ1 1ZZ"))
+            .thenReturn(OsPlacesResponse.builder().results(List.of()).build());
+
+        assertThrows(NotFoundException.class, () -> courtFinder.getC100CourtOnboardingStatus("ZZ1 1ZZ"));
+        verifyNoInteractions(locationRefDataService, systemUserService);
+    }
+
     @Test
     void returnsNullWhenVenueIsMissing() throws Exception {
         when(localAuthorityCourtDataLoader.getLocalAuthorityCourtList()).thenReturn(List.of(
@@ -145,7 +177,8 @@ class OsCourtFinderServiceTest {
         when(osCourtFinderApi.findCouncilByPostcode("SA1 2FA")).thenThrow(failure);
 
         OsCourtLookupException exception = assertThrows(OsCourtLookupException.class,
-            () -> osCourtFinderService.getC100NearestFamilyCourt("SA1 2FA"));
+            () -> new CourtFinderService(osCourtFinderService, locationRefDataService, systemUserService)
+                .getC100CourtOnboardingStatus("SA1 2FA"));
 
         assertSame(failure, exception.getCause());
         verifyNoInteractions(locationRefDataService, systemUserService);

@@ -23,6 +23,7 @@ import uk.gov.hmcts.reform.prl.models.complextypes.ChildrenAndOtherPeopleRelatio
 import uk.gov.hmcts.reform.prl.models.complextypes.ChildrenAndRespondentRelation;
 import uk.gov.hmcts.reform.prl.models.complextypes.OtherPersonWhoLivesWithChild;
 import uk.gov.hmcts.reform.prl.models.complextypes.PartyDetails;
+import uk.gov.hmcts.reform.prl.models.court.C100CourtLookupResult;
 import uk.gov.hmcts.reform.prl.models.court.CourtOnboardingResponse;
 import uk.gov.hmcts.reform.prl.models.court.CourtVenue;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
@@ -816,8 +817,9 @@ public class CourtFinderServiceTest {
 
     @Test
     public void testCourtOnboardingUsesResolvedEpimmsId() throws Exception {
-        when(osCourtFinderService.getC100NearestFamilyCourt("SA1 2FA"))
-            .thenReturn(CourtVenue.builder().courtEpimmsId(" 234946 ").siteName("Swansea Civil Justice Centre").build());
+        when(osCourtFinderService.lookupC100Court("SA1 2FA"))
+            .thenReturn(new C100CourtLookupResult(CourtVenue.builder().courtEpimmsId(" 234946 ")
+                .siteName("Swansea Civil Justice Centre").build(), false));
         when(locationRefDataService.isCourtOnboarded("234946")).thenReturn(true);
 
         CourtOnboardingResponse response = courtFinderService.getC100CourtOnboardingStatus("SA1 2FA");
@@ -830,8 +832,9 @@ public class CourtFinderServiceTest {
 
     @Test
     public void testCourtOnboardingReturnsFalseForOfflineOrUnconfiguredCourt() throws Exception {
-        when(osCourtFinderService.getC100NearestFamilyCourt("SA1 2FA"))
-            .thenReturn(CourtVenue.builder().courtEpimmsId("234946").siteName("Swansea Civil Justice Centre").build());
+        when(osCourtFinderService.lookupC100Court("SA1 2FA"))
+            .thenReturn(new C100CourtLookupResult(CourtVenue.builder().courtEpimmsId("234946")
+                .siteName("Swansea Civil Justice Centre").build(), false));
         when(locationRefDataService.isCourtOnboarded("234946")).thenReturn(false);
 
         CourtOnboardingResponse response = courtFinderService.getC100CourtOnboardingStatus("SA1 2FA");
@@ -842,8 +845,8 @@ public class CourtFinderServiceTest {
 
     @Test
     public void testCourtOnboardingDoesNotDependOnTheCourtName() throws Exception {
-        when(osCourtFinderService.getC100NearestFamilyCourt("SA1 2FA"))
-            .thenReturn(CourtVenue.builder().courtEpimmsId("234946").build());
+        when(osCourtFinderService.lookupC100Court("SA1 2FA"))
+            .thenReturn(new C100CourtLookupResult(CourtVenue.builder().courtEpimmsId("234946").build(), false));
         when(locationRefDataService.isCourtOnboarded("234946")).thenReturn(true);
 
         CourtOnboardingResponse response = courtFinderService.getC100CourtOnboardingStatus("SA1 2FA");
@@ -854,7 +857,7 @@ public class CourtFinderServiceTest {
 
     @Test
     public void testCourtOnboardingRejectsMissingCourt() throws Exception {
-        when(osCourtFinderService.getC100NearestFamilyCourt("SA1 2FA")).thenReturn(null);
+        when(osCourtFinderService.lookupC100Court("SA1 2FA")).thenReturn(new C100CourtLookupResult(null, false));
 
         assertThrows(NotFoundException.class, () -> courtFinderService.getC100CourtOnboardingStatus("SA1 2FA"));
         verifyNoInteractions(locationRefDataService);
@@ -863,8 +866,9 @@ public class CourtFinderServiceTest {
     @Test
     public void testCourtOnboardingRejectsMissingEpimmsId() throws Exception {
         for (String courtId : new String[]{null, "", "   "}) {
-            when(osCourtFinderService.getC100NearestFamilyCourt("SA1 2FA"))
-                .thenReturn(CourtVenue.builder().courtEpimmsId(courtId).siteName("Swansea Civil Justice Centre").build());
+            when(osCourtFinderService.lookupC100Court("SA1 2FA"))
+                .thenReturn(new C100CourtLookupResult(CourtVenue.builder().courtEpimmsId(courtId)
+                    .siteName("Swansea Civil Justice Centre").build(), false));
 
             assertThrows(NotFoundException.class, () -> courtFinderService.getC100CourtOnboardingStatus("SA1 2FA"));
         }
@@ -873,7 +877,7 @@ public class CourtFinderServiceTest {
 
     @Test
     public void testCourtOnboardingPropagatesLookupFailures() throws Exception {
-        when(osCourtFinderService.getC100NearestFamilyCourt("SA1 2FA"))
+        when(osCourtFinderService.lookupC100Court("SA1 2FA"))
             .thenThrow(new IllegalStateException("RefData unavailable"));
 
         assertThrows(IllegalStateException.class, () -> courtFinderService.getC100CourtOnboardingStatus("SA1 2FA"));

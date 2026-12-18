@@ -16,6 +16,7 @@ import uk.gov.hmcts.reform.prl.models.complextypes.ChildrenAndOtherPeopleRelatio
 import uk.gov.hmcts.reform.prl.models.complextypes.ChildrenAndRespondentRelation;
 import uk.gov.hmcts.reform.prl.models.complextypes.OtherPersonWhoLivesWithChild;
 import uk.gov.hmcts.reform.prl.models.complextypes.PartyDetails;
+import uk.gov.hmcts.reform.prl.models.court.C100CourtLookupResult;
 import uk.gov.hmcts.reform.prl.models.court.CourtOnboardingResponse;
 import uk.gov.hmcts.reform.prl.models.court.CourtVenue;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
@@ -65,7 +66,12 @@ public class CourtFinderService {
     }
 
     public CourtOnboardingResponse getC100CourtOnboardingStatus(String postcode) throws NotFoundException {
-        CourtVenue court = getC100NearestFamilyCourt(postcode);
+        C100CourtLookupResult lookup = osCourtFinderService.lookupC100Court(postcode);
+        if (lookup.unmappedLocalAuthority()) {
+            log.info("C100 court onboarding decision: no local-authority mapping, onboarded=false");
+            return CourtOnboardingResponse.builder().onboarded(false).build();
+        }
+        CourtVenue court = lookup.court();
         if (court == null || isBlank(court.getCourtEpimmsId())) {
             throw new NotFoundException("No court found for postcode");
         }
