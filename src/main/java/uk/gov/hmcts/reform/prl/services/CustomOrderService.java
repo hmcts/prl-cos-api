@@ -1103,12 +1103,11 @@ public class CustomOrderService {
 
     private void populateFl401Applicant(Map<String, Object> data, CaseData caseData, List<Map<String, String>> applicantRows) {
         PartyDetails applicant = caseData.getApplicantsFL401();
-        log.debug(" FL401 Applicant: relationshipToChildren='{}', representativeFirstName='{}', representativeLastName='{}'",
-                  applicant.getRelationshipToChildren(), applicant.getRepresentativeFirstName(), applicant.getRepresentativeLastName());
-
         String name = getFullName(applicant.getFirstName(), applicant.getLastName());
         String relationship = getEffectiveApplicantRelationship(caseData, applicant, 1, null, name);
         String representative = getRepresentativeName(applicant);
+        log.debug("Populating FL401 applicant row for case {} with relationshipPresent={} and representativePresent={}",
+                  caseData.getId(), StringUtils.isNotBlank(relationship), StringUtils.isNotBlank(representative));
 
         applicantRows.add(buildPartyRow(1, name, relationship, representative));
         putApplicantPlaceholders(data, 1, name, relationship, representative);
@@ -1120,13 +1119,11 @@ public class CustomOrderService {
             PartyDetails applicant = applicantElement.getValue();
             String applicantId = applicantElement.getId() != null ? applicantElement.getId().toString() : null;
 
-            log.debug(" Applicant {}: id='{}', relationshipToChildren='{}', representativeFirstName='{}', representativeLastName='{}'",
-                      index, applicantId, applicant.getRelationshipToChildren(),
-                      applicant.getRepresentativeFirstName(), applicant.getRepresentativeLastName());
-
             String name = getFullName(applicant.getFirstName(), applicant.getLastName());
             String relationship = getEffectiveApplicantRelationship(caseData, applicant, index, applicantId, name);
             String representative = getRepresentativeName(applicant);
+            log.debug("Populating C100 applicant row {} for case {} with relationshipPresent={} and representativePresent={}",
+                      index, caseData.getId(), StringUtils.isNotBlank(relationship), StringUtils.isNotBlank(representative));
 
             applicantRows.add(buildPartyRow(index, name, relationship, representative));
             putApplicantPlaceholders(data, index, name, relationship, representative);
@@ -1154,12 +1151,11 @@ public class CustomOrderService {
 
     private void populateFl401Respondent(Map<String, Object> data, CaseData caseData, List<Map<String, String>> respondentRows) {
         PartyDetails respondent = caseData.getRespondentsFL401();
-        log.debug(" FL401 Respondent: relationshipToChildren='{}', representativeFirstName='{}', representativeLastName='{}'",
-            respondent.getRelationshipToChildren(), respondent.getRepresentativeFirstName(), respondent.getRepresentativeLastName());
-
         String name = getFullName(respondent.getFirstName(), respondent.getLastName());
         String relationship = getEffectiveRespondentRelationship(caseData, respondent, 1, null, name);
         String representative = getRepresentativeName(respondent);
+        log.debug("Populating FL401 respondent row for case {} with relationshipPresent={} and representativePresent={}",
+                  caseData.getId(), StringUtils.isNotBlank(relationship), StringUtils.isNotBlank(representative));
 
         respondentRows.add(buildPartyRow(1, name, relationship, representative));
         putRespondentPlaceholders(data, 1, name, relationship, representative);
@@ -1171,13 +1167,11 @@ public class CustomOrderService {
             PartyDetails respondent = respondentElement.getValue();
             String respondentId = respondentElement.getId() != null ? respondentElement.getId().toString() : null;
 
-            log.debug(" Respondent {}: id='{}', relationshipToChildren='{}', representativeFirstName='{}', representativeLastName='{}'",
-                index, respondentId, respondent.getRelationshipToChildren(),
-                respondent.getRepresentativeFirstName(), respondent.getRepresentativeLastName());
-
             String name = getFullName(respondent.getFirstName(), respondent.getLastName());
             String relationship = getEffectiveRespondentRelationship(caseData, respondent, index, respondentId, name);
             String representative = getRepresentativeName(respondent);
+            log.debug("Populating C100 respondent row {} for case {} with relationshipPresent={} and representativePresent={}",
+                      index, caseData.getId(), StringUtils.isNotBlank(relationship), StringUtils.isNotBlank(representative));
 
             respondentRows.add(buildPartyRow(index, name, relationship, representative));
             putRespondentPlaceholders(data, index, name, relationship, representative);
@@ -1341,7 +1335,8 @@ public class CustomOrderService {
         }
 
         var relations = caseData.getRelations().getChildAndRespondentRelations();
-        logRelationEntries(relations, respondentIndex, respondentId, respondentName);
+        log.debug("Checking {} child and respondent relationship entries for respondent row {} on case {}",
+                  relations.size(), respondentIndex, caseData.getId());
 
         String result = findRespondentRelationshipByName(relations, respondentName);
         if (!result.isEmpty()) {
@@ -1368,17 +1363,6 @@ public class CustomOrderService {
             && !caseData.getRelations().getChildAndRespondentRelations().isEmpty();
     }
 
-    private void logRelationEntries(List<Element<uk.gov.hmcts.reform.prl.models.complextypes.ChildrenAndRespondentRelation>> relations,
-                                    int respondentIndex, String respondentId, String respondentName) {
-        log.debug(" Found {} childAndRespondentRelations entries. Looking for respondent index={}, id='{}', name='{}'",
-            relations.size(), respondentIndex, respondentId, respondentName);
-        for (var relElement : relations) {
-            var relation = relElement.getValue();
-            log.debug(" Relation entry - respondentId='{}', respondentFullName='{}', relation='{}'",
-                relation.getRespondentId(), relation.getRespondentFullName(), relation.getChildAndRespondentRelation());
-        }
-    }
-
     private String findApplicantRelationshipByName(List<Element<uk.gov.hmcts.reform.prl.models.complextypes.ChildrenAndApplicantRelation>> relations,
                                                     String applicantName) {
         if (StringUtils.isBlank(applicantName)) {
@@ -1393,9 +1377,8 @@ public class CustomOrderService {
             }
         }
         if (!relationships.isEmpty()) {
-            String result = String.join(", ", relationships);
-            log.debug(" Found applicant '{}' relationships by name match: '{}'", applicantName, result);
-            return result;
+            log.debug("Found {} distinct applicant relationships by name match", relationships.size());
+            return String.join(", ", relationships);
         }
         return "";
     }
@@ -1415,9 +1398,8 @@ public class CustomOrderService {
             }
         }
         if (!relationships.isEmpty()) {
-            String result = String.join(", ", relationships);
-            log.debug(" Found respondent '{}' relationships by name match: '{}'", respondentName, result);
-            return result;
+            log.debug("Found {} distinct respondent relationships by name match", relationships.size());
+            return String.join(", ", relationships);
         }
         return "";
     }
@@ -1436,9 +1418,8 @@ public class CustomOrderService {
             }
         }
         if (!relationships.isEmpty()) {
-            String result = String.join(", ", relationships);
-            log.debug(" Found applicant {} relationships by ID match: '{}'", applicantIndex, result);
-            return result;
+            log.debug("Found {} distinct relationships for applicant row {} by ID match", relationships.size(), applicantIndex);
+            return String.join(", ", relationships);
         }
         return "";
     }
@@ -1457,9 +1438,8 @@ public class CustomOrderService {
             }
         }
         if (!relationships.isEmpty()) {
-            String result = String.join(", ", relationships);
-            log.debug(" Found respondent {} relationships by ID match: '{}'", respondentIndex, result);
-            return result;
+            log.debug("Found {} distinct relationships for respondent row {} by ID match", relationships.size(), respondentIndex);
+            return String.join(", ", relationships);
         }
         return "";
     }
@@ -1481,9 +1461,8 @@ public class CustomOrderService {
         for (var entry : applicantToRelationships.entrySet()) {
             count++;
             if (count == applicantIndex) {
-                String result = String.join(", ", entry.getValue());
-                log.debug(" Found applicant {} ('{}') relationships by index: '{}'", applicantIndex, entry.getKey(), result);
-                return result;
+                log.debug("Found {} distinct relationships for applicant row {} by index", entry.getValue().size(), applicantIndex);
+                return String.join(", ", entry.getValue());
             }
         }
         return "";
@@ -1506,9 +1485,8 @@ public class CustomOrderService {
         for (var entry : respondentToRelationships.entrySet()) {
             count++;
             if (count == respondentIndex) {
-                String result = String.join(", ", entry.getValue());
-                log.debug(" Found respondent {} ('{}') relationships by index: '{}'", respondentIndex, entry.getKey(), result);
-                return result;
+                log.debug("Found {} distinct relationships for respondent row {} by index", entry.getValue().size(), respondentIndex);
+                return String.join(", ", entry.getValue());
             }
         }
         return "";
@@ -1522,7 +1500,7 @@ public class CustomOrderService {
             var child = childElement.getValue();
             if (child.getApplicantsRelationshipToChild() != null) {
                 String displayValue = child.getApplicantsRelationshipToChild().getDisplayedValue();
-                log.debug(" Found applicant relationship from children model: '{}'", displayValue);
+                log.debug("Found applicant relationship from children model");
                 return displayValue;
             }
         }
@@ -1537,7 +1515,7 @@ public class CustomOrderService {
             var child = childElement.getValue();
             if (child.getRespondentsRelationshipToChild() != null) {
                 String displayValue = child.getRespondentsRelationshipToChild().getDisplayedValue();
-                log.debug(" Found respondent relationship from children model: '{}'", displayValue);
+                log.debug("Found respondent relationship from children model");
                 return displayValue;
             }
         }
