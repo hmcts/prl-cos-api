@@ -18,6 +18,9 @@ public class CftLibConfig implements CFTLibConfigurer {
         createCcdRoles(lib);
         configureRoleAssignments(lib);
         importCcdDefinitions(lib);
+        if (Boolean.parseBoolean(System.getenv("PRL_BULK_SCAN_ENABLED"))) {
+            importBulkScanDefinitions(lib);
+        }
     }
 
     private void createCcdRoles(CFTLib lib) {
@@ -64,5 +67,12 @@ public class CftLibConfig implements CFTLibConfigurer {
     private void importCcdDefinitions(CFTLib lib) throws IOException {
         var def = Files.readAllBytes(Path.of("build/definitionsToBeImported/ccd-config-PRL-local.xlsx"));
         lib.importDefinition(def);
+    }
+
+    private void importBulkScanDefinitions(CFTLib lib) throws IOException {
+        var exceptionRecordDef = Files.readAllBytes(
+            Path.of("build/definitionsToBeImported/ccd-config-PRL-exception-record-local.xlsx")
+        );
+        lib.importDefinition(exceptionRecordDef);
     }
 }
