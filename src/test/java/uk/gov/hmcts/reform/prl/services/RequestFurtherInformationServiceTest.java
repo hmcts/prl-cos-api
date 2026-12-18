@@ -33,9 +33,6 @@ public class RequestFurtherInformationServiceTest {
     private RequestFurtherInformationService requestFurtherInformationService;
 
     @Mock
-    private FeatureToggleService featureToggleService;
-
-    @Mock
     private ObjectMapper objectMapper;
 
     @Mock
@@ -59,7 +56,6 @@ public class RequestFurtherInformationServiceTest {
             .caseDetails(caseDetails)
             .build();
 
-        when(featureToggleService.isAwaitingInformationEnabled()).thenReturn(true);
     }
 
     @Test
