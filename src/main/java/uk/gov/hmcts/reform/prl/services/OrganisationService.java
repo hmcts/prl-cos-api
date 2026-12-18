@@ -14,14 +14,12 @@ import uk.gov.hmcts.reform.prl.models.OrganisationUser;
 import uk.gov.hmcts.reform.prl.models.Organisations;
 import uk.gov.hmcts.reform.prl.models.complextypes.PartyDetails;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
-import uk.gov.hmcts.reform.prl.utils.MaskEmail;
 
 import java.util.List;
 import java.util.Optional;
 import javax.ws.rs.NotFoundException;
 
 import static java.util.Optional.ofNullable;
-import static org.apache.commons.lang3.exception.ExceptionUtils.getStackTrace;
 
 @Service
 @Slf4j
@@ -31,7 +29,6 @@ public class OrganisationService {
     private final OrganisationApi organisationApi;
     private final AuthTokenGenerator authTokenGenerator;
     private final SystemUserService systemUserService;
-    private final MaskEmail maskEmail;
 
     public CaseData getApplicantOrganisationDetails(CaseData caseData) {
         if (Optional.ofNullable(caseData.getApplicants()).isPresent()) {
@@ -184,9 +181,8 @@ public class OrganisationService {
 
     public Optional<String> findUserByEmail(String email) {
 
-        String maskedEmail = maskEmail.mask(email);
         try {
-            log.info("Finding user by email: {}", maskedEmail);
+            log.info("Looking up user by email in Organisation Ref Data");
             OrganisationUser organisationUser = organisationApi.findUserByEmail(
                 systemUserService.getSysUserToken(),
                 authTokenGenerator.generate(),
@@ -194,16 +190,11 @@ public class OrganisationService {
             );
             return Optional.of(organisationUser.getUserIdentifier());
         } catch (FeignException.NotFound notFoundException) {
-            log.info("Could not find user by email {}", maskEmail);
+            log.info("Organisation Ref Data found no user for the email lookup");
             return Optional.empty();
         } catch (FeignException exception) {
-            String message = String.join(
-                ":", "Error while fetching user id by email",
-                Optional.ofNullable(email)
-                    .map(value -> maskEmail.mask(getStackTrace(exception), value))
-                    .orElse(email)
-            );
-            log.error(message, exception);
+            String message = "Error while fetching user id by email";
+            log.error("{} (Organisation Ref Data status: {})", message, exception.status());
             throw new IllegalArgumentException(message);
         }
     }
@@ -220,13 +211,12 @@ public class OrganisationService {
                     userId.get()
                 ));
             } else {
-                String maskedEmail = maskEmail.mask(email);
-                log.error("Could not find user id when getting organisation {}", maskedEmail);
+                log.error("Cannot look up organisation because the email lookup found no user");
                 return Optional.empty();
             }
         } catch (FeignException exception) {
             String message = "Error while fetching organisation by email";
-            log.error(message, exception);
+            log.error("{} (Organisation Ref Data status: {})", message, exception.status());
             throw new IllegalArgumentException(message);
         }
     }
