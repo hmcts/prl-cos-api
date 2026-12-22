@@ -347,7 +347,7 @@ public class RespondentAllegationsOfHarmChecker implements RespondentEventChecke
         Optional<YesOrNo> respBehavioursApplicantSoughtHelp = ofNullable(respDomesticAbuseBehaviours.getRespBehavioursApplicantSoughtHelp());
         Optional<String> respBehavioursApplicantHelpSoughtWho = ofNullable(respDomesticAbuseBehaviours.getRespBehavioursApplicantHelpSoughtWho());
         List<Optional<?>> fields = new ArrayList<>();
-        fields.add(ofNullable(respDomesticAbuseBehaviours.getRespTypeOfAbuse().getDisplayedValue()));
+        fields.add(ofNullable(respDomesticAbuseBehaviours.getRespTypeOfAbuse()));
         fields.add(respAbuseNatureDescription);
         fields.add(respBehavioursStartDateAndLength);
         fields.add(respBehavioursApplicantSoughtHelp);

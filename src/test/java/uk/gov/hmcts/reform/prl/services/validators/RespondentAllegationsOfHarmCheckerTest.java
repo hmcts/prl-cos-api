@@ -343,6 +343,39 @@ public class RespondentAllegationsOfHarmCheckerTest {
         assertFalse(respondentAllegationsOfHarmChecker.validateDomesticAbuseBehaviours(behaviour));
     }
 
+    @Test
+    public void whenDomesticBehaviourTypeIsMissingThenReturnFalse() {
+        RespDomesticAbuseBehaviours behaviour = RespDomesticAbuseBehaviours.builder()
+                .respAbuseNatureDescription("Test behaviour")
+                .respBehavioursStartDateAndLength("5 days")
+                .respBehavioursApplicantSoughtHelp(No)
+                .build();
+
+        assertFalse(respondentAllegationsOfHarmChecker.validateDomesticAbuseBehaviours(behaviour));
+    }
+
+    @Test
+    public void whenSavedDomesticBehaviourIsIncompleteThenTaskIsStartedButNotFinished() {
+        RespDomesticAbuseBehaviours behaviour = RespDomesticAbuseBehaviours.builder()
+                .respBehavioursApplicantSoughtHelp(No)
+                .build();
+        RespondentAllegationsOfHarmData allegations = RespondentAllegationsOfHarmData.builder()
+                .respAohYesOrNo(Yes)
+                .respAohDomesticAbuseYesNo(Yes)
+                .respDomesticBehaviours(List.of(Element.<RespDomesticAbuseBehaviours>builder()
+                        .value(behaviour)
+                        .build()))
+                .build();
+        PartyDetails respondingParty = PartyDetails.builder()
+                .response(Response.builder()
+                        .respondentAllegationsOfHarmData(allegations)
+                        .build())
+                .build();
+
+        assertTrue(respondentAllegationsOfHarmChecker.isStarted(respondingParty, false));
+        assertFalse(respondentAllegationsOfHarmChecker.isFinished(respondingParty, false));
+    }
+
 
     @Test
     public void whenChildBehaviourPresentButIncompleteReturnTure() {
