@@ -684,7 +684,7 @@ public class DraftAnOrderService {
             .doesOrderClosesCase(caseData.getDoesOrderClosesCase())
             .serveOrderDetails(ManageOrderService.buildServeOrderDetails(serveOrderData))
             .adminNotes(caseData.getCourtAdminNotes())
-            .dateCreated(draftOrder.getOtherDetails().getDateCreated())
+            .dateCreated(dateTime.now())
             .judgeNotes(draftOrder.getJudgeNotes())
             .miamForOrder(caseData.getMiamForOrder())
             .otherDetails(
