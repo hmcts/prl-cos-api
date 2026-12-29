@@ -231,6 +231,14 @@ distributions {
   }
 }
 
+if (System.getenv('JENKINS_URL')) {
+  ['distTar', 'distZip', 'bootDistTar', 'bootDistZip'].each { archive ->
+    tasks.named(archive) {
+      enabled = false
+    }
+  }
+}
+
 def configureSourceSet(String name) {
   sourceSets.create(name) { sourceSet ->
     sourceSet.java {
