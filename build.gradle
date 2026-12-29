@@ -515,6 +515,7 @@ tasks.withType(Test).configureEach {
     maxParallelForks = processors
     maxHeapSize = '1g'
     jvmArgs "-XX:ActiveProcessorCount=${processors}"
+    systemProperty 'launchdarkly.offline-mode', 'true'
     jacoco.includes = ['uk.gov.hmcts.reform.prl.*']
   }
 
