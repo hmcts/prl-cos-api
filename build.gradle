@@ -560,16 +560,13 @@ tasks.register('contract', Test) {
   environment("APPINSIGHTS_INSTRUMENTATIONKEY", "test-key")
 }
 
-tasks.register('runAndPublishConsumerPactTests', Test) {
+tasks.register('runAndPublishConsumerPactTests') {
   description = 'Runs the consumer Pact tests and publishes the results to the Pact Broker.'
   group = 'Verification'
 
-  testClassesDirs = sourceSets.contractTest.output.classesDirs
-  classpath = sourceSets.contractTest.runtimeClasspath
+  dependsOn contract
+  finalizedBy pactPublish
 }
-
-runAndPublishConsumerPactTests.dependsOn contract
-runAndPublishConsumerPactTests.finalizedBy pactPublish
 
 pitest {
   targetClasses = ['uk.gov.hmcts.reform.prl.*']
