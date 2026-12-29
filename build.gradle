@@ -502,6 +502,14 @@ tasks.withType(Test).configureEach {
   useJUnitPlatform()
   failFast = true
 
+  if (name in ['test', 'integration']) {
+    int processors = Math.min(2, Runtime.runtime.availableProcessors())
+    maxParallelForks = processors
+    maxHeapSize = '1g'
+    jvmArgs "-XX:ActiveProcessorCount=${processors}"
+    jacoco.includes = ['uk.gov.hmcts.reform.prl.*']
+  }
+
   testLogging {
     exceptionFormat = 'full'
   }
@@ -714,10 +722,6 @@ tasks.register('localFunctionalTests', Test) {
       environment key, value
     }
   }
-}
-
-test {
-  useJUnitPlatform()
 }
 
 coverageGate {
