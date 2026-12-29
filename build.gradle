@@ -531,7 +531,7 @@ tasks.register('integration', Test) {
   description = 'Runs the integration tests.'
   group = 'Verification'
 
-  jvmArgs '-XX:TieredStopAtLevel=1'
+  systemProperty 'spring.main.lazy-initialization', 'true'
   jacoco.enabled = false
 
   testClassesDirs = sourceSets.integrationTest.output.classesDirs
