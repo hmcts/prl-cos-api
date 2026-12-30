@@ -28,6 +28,30 @@ public class ManageOrdersRepresentationAndAttendanceServiceTest {
     }
 
     @Test
+    void testPopulateCaseDataForRepresentationAndAttendanceAllNull() {
+        CaseData caseData = CaseData.builder()
+            .manageOrders(ManageOrders.builder().build())
+            .createSelectOrderOptions(CreateSelectOrderOptionsEnum.nonMolestation)
+            .caseTypeOfApplication("FL401")
+            .build();
+
+        DraftOrder selectedOrder = DraftOrder.builder()
+            .orderType(CreateSelectOrderOptionsEnum.nonMolestation)
+            .termsOfOrderExplainedByCourt("The court explained the terms of the order to the respondent.")
+            .build();
+
+        Map<String, Object> caseDataMap = new HashMap<>();
+        manageOrdersRepresentationAndAttendanceService.populateCaseDataForRepresentationAndAttendance(
+            caseData,
+            caseDataMap,
+            selectedOrder
+        );
+        Assertions.assertNull(caseDataMap.get(DID_RESPONDENT_ATTEND));
+        Assertions.assertNull(caseDataMap.get(WAS_RESPONDENT_REPRESENTED));
+        Assertions.assertEquals(null, caseDataMap.get(TERMS_OF_ORDER_EXPLAINED_BY_COURT));
+    }
+
+    @Test
     void testPopulateCaseDataForRepresentationAndAttendanceAllFieldsSet() {
         CaseData caseData = CaseData.builder()
             .manageOrders(ManageOrders.builder().build())

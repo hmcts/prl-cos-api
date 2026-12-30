@@ -18,6 +18,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
 import uk.gov.hmcts.reform.prl.config.SendgridEmailTemplatesConfig;
@@ -29,6 +30,7 @@ import uk.gov.hmcts.reform.prl.models.documents.Document;
 import uk.gov.hmcts.reform.prl.models.email.SendgridEmailConfig;
 import uk.gov.hmcts.reform.prl.models.email.SendgridEmailTemplateNames;
 import uk.gov.hmcts.reform.prl.services.document.DocumentGenService;
+import uk.gov.hmcts.reform.prl.utils.LogSanitiser;
 
 import java.io.IOException;
 import java.util.Base64;
@@ -70,12 +72,13 @@ public class SendgridService {
             dynamicFields.forEach(personalization::addDynamicTemplateData);
         }
         Mail mail = new Mail();
-        addCustomArgsCaseReference(mail, sendgridEmailConfig.getCaseReference());
+        String caseReference = sendgridEmailConfig.getCaseReference();
+        addCustomArgsCaseReference(mail, caseReference);
         long attachDocsStartTime = System.currentTimeMillis();
         log.info(
             "Preparing SendGrid template email templateName={} caseReference={} attachmentCount={}",
             sendgridEmailTemplateNames,
-            sendgridEmailConfig.getCaseReference(),
+            caseReference,
             CollectionUtils.size(sendgridEmailConfig.getListOfAttachments())
         );
         if (CollectionUtils.isNotEmpty(sendgridEmailConfig.getListOfAttachments())) {
@@ -95,18 +98,22 @@ public class SendgridService {
             request.setEndpoint(MAIL_SEND);
             request.setBody(mail.build());
             Response response = sendGrid.api(request);
-            log.info("Sendgrid status code {}", response.getStatusCode());
-            if (HttpStatus.valueOf(response.getStatusCode()).is2xxSuccessful()) {
+            int statusCode = response.getStatusCode();
+            log.info("SendGrid status code {}", statusCode);
+            if (HttpStatus.valueOf(statusCode).is2xxSuccessful()) {
                 log.info(NOTIFICATION_TO_PARTY_SENT_SUCCESSFULLY);
                 return true;
+            } else if (HttpStatusCode.valueOf(statusCode).isSameCodeAs(HttpStatusCode.valueOf(400))) {
+                String sanitisedResponseBody = LogSanitiser.sanitise(response.getBody());
+                log.error("SendGrid error case id {}: {}", caseReference, sanitisedResponseBody);
             }
             return false;
         } catch (IOException ex) {
-            log.info("SendGrid template email failed for template {} (exception type: {})",
-                     sendgridEmailTemplateNames, ex.getClass().getSimpleName());
+            log.error("SendGrid template email failed for case id {} template {} (exception type: {})",
+                     caseReference, sendgridEmailTemplateNames, ex.getClass().getSimpleName());
             throw new SendGridNotificationException("SendGrid template email request failed");
         } finally {
-            log.info("*** Response time taken by sendgrid - {}s",
+            log.info("*** Response time taken by SendGrid - {}s",
                      TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis() - startTime));
         }
     }
