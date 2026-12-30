@@ -231,6 +231,14 @@ distributions {
   }
 }
 
+if (System.getenv('JENKINS_URL')) {
+  ['distTar', 'distZip', 'bootDistTar', 'bootDistZip'].each { archive ->
+    tasks.named(archive) {
+      enabled = false
+    }
+  }
+}
+
 def configureSourceSet(String name) {
   sourceSets.create(name) { sourceSet ->
     sourceSet.java {
@@ -502,14 +510,29 @@ tasks.withType(Test).configureEach {
   useJUnitPlatform()
   failFast = true
 
+  if (name in ['test', 'integration']) {
+    int processors = Math.min(2, Runtime.runtime.availableProcessors())
+    maxParallelForks = processors
+    maxHeapSize = '1g'
+    jvmArgs "-XX:ActiveProcessorCount=${processors}"
+    systemProperty 'launchdarkly.offline-mode', 'true'
+  }
+
   testLogging {
     exceptionFormat = 'full'
   }
 }
 
+tasks.named('test', Test) {
+  jacoco.includes = ['uk.gov.hmcts.reform.prl.*']
+}
+
 tasks.register('integration', Test) {
   description = 'Runs the integration tests.'
   group = 'Verification'
+
+  systemProperty 'spring.main.lazy-initialization', 'true'
+  jacoco.enabled = false
 
   testClassesDirs = sourceSets.integrationTest.output.classesDirs
   classpath = sourceSets.integrationTest.runtimeClasspath
@@ -532,6 +555,16 @@ tasks.register('functional', Test) {
 
 }
 
+// Jenkins passes --rerun-tasks to test each deployment. Only the tests need to run again.
+def requestedTasks = gradle.startParameter.taskNames
+if (System.getenv('JENKINS_URL') && gradle.startParameter.rerunTasks &&
+    requestedTasks.size() == 1 && requestedTasks.first() in ['smoke', 'functional']) {
+  gradle.startParameter.rerunTasks = false
+  tasks.named(requestedTasks.first()) {
+    outputs.upToDateWhen { false }
+  }
+}
+
 tasks.register('contract', Test) {
   description = 'Runs the consumer Pact tests.'
   group = 'Verification'
@@ -544,16 +577,13 @@ tasks.register('contract', Test) {
   environment("APPINSIGHTS_INSTRUMENTATIONKEY", "test-key")
 }
 
-tasks.register('runAndPublishConsumerPactTests', Test) {
+tasks.register('runAndPublishConsumerPactTests') {
   description = 'Runs the consumer Pact tests and publishes the results to the Pact Broker.'
   group = 'Verification'
 
-  testClassesDirs = sourceSets.contractTest.output.classesDirs
-  classpath = sourceSets.contractTest.runtimeClasspath
+  dependsOn contract
+  finalizedBy pactPublish
 }
-
-runAndPublishConsumerPactTests.dependsOn contract
-runAndPublishConsumerPactTests.finalizedBy pactPublish
 
 pitest {
   targetClasses = ['uk.gov.hmcts.reform.prl.*']
@@ -621,7 +651,7 @@ sonarqube {
     property "sonar.projectName", "Family Private Law :: prl-cos"
     property "sonar.projectKey", "prl-cos-api"
     property "sonar.exclusions", sonarExclusions.join(", ")
-    property "sonar.coverage.jacoco.xmlReportPaths", "${jacocoTestReport.reports.xml.outputLocation}"
+    property "sonar.coverage.jacoco.xmlReportPaths", jacocoTestReport.reports.xml.outputLocation.get().asFile.absolutePath
     property "sonar.pitest.mode", "reuseReport"
     property "sonar.pitest.reportsDirectory", "build/reports/pitest"
   }
@@ -715,10 +745,6 @@ tasks.register('localFunctionalTests', Test) {
       environment key, value
     }
   }
-}
-
-test {
-  useJUnitPlatform()
 }
 
 coverageGate {
