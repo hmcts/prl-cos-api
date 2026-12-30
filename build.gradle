@@ -555,6 +555,16 @@ tasks.register('functional', Test) {
 
 }
 
+// Jenkins passes --rerun-tasks to test each deployment. Only the tests need to run again.
+def requestedTasks = gradle.startParameter.taskNames
+if (System.getenv('JENKINS_URL') && gradle.startParameter.rerunTasks &&
+    requestedTasks.size() == 1 && requestedTasks.first() in ['smoke', 'functional']) {
+  gradle.startParameter.rerunTasks = false
+  tasks.named(requestedTasks.first()) {
+    outputs.upToDateWhen { false }
+  }
+}
+
 tasks.register('contract', Test) {
   description = 'Runs the consumer Pact tests.'
   group = 'Verification'
