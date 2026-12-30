@@ -21,7 +21,6 @@ import uk.gov.hmcts.reform.prl.models.OrganisationUser;
 import uk.gov.hmcts.reform.prl.models.Organisations;
 import uk.gov.hmcts.reform.prl.models.complextypes.PartyDetails;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
-import uk.gov.hmcts.reform.prl.utils.MaskEmail;
 
 import java.util.Collections;
 import java.util.List;
@@ -54,8 +53,6 @@ import static org.mockito.Mockito.when;
     private OrganisationApi organisationApi;
     @Mock
     private SystemUserService systemUserService;
-    @Mock
-    private MaskEmail maskEmail;
 
     private final String authToken = "Bearer testAuthtoken";
     private final String serviceAuthToken = "serviceTestAuthtoken";
@@ -437,7 +434,6 @@ import static org.mockito.Mockito.when;
     @Test
      void testUserFoundReturnedByFindUserByEmail() {
         String email = "user@malinator.com";
-        when(maskEmail.mask(email)).thenReturn("u**r@malinator.com");
         OrganisationUser organisationUser = OrganisationUser.builder()
             .userIdentifier(UUID.randomUUID().toString())
             .build();
@@ -453,7 +449,6 @@ import static org.mockito.Mockito.when;
     @Test
      void testNotUserNotFoundByFindUserByEmail() {
         String email = "user@malinator.com";
-        when(maskEmail.mask(email)).thenReturn("u**r@malinator.com");
         when(systemUserService.getSysUserToken()).thenReturn(authToken);
         when(organisationApi.findUserByEmail(anyString(), anyString(), eq(email)))
             .thenThrow(feignException(404, "Not found"));
@@ -465,13 +460,12 @@ import static org.mockito.Mockito.when;
     @Test
      void testExceptionThrownByFindUserByEmail() {
         String email = "user@malinator.com";
-        when(maskEmail.mask(email)).thenReturn("u**r@malinator.com");
         when(systemUserService.getSysUserToken()).thenReturn(authToken);
         when(organisationApi.findUserByEmail(anyString(), anyString(), eq(email)))
-            .thenThrow(feignException(500, "Internal Server Error"));
+            .thenThrow(feignException(500, "Error resolving " + email));
         assertThatThrownBy(() -> organisationService.findUserByEmail(email))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("Error while fetching user id by email");
+            .hasMessage("Error while fetching user id by email");
     }
 
     @Test
@@ -545,7 +539,6 @@ import static org.mockito.Mockito.when;
             .build();
 
         when(systemUserService.getSysUserToken()).thenReturn(authToken);
-        when(maskEmail.mask(email)).thenReturn("u**r@malinator.com");
         when(organisationApi.findUserByEmail(anyString(), anyString(), eq(email)))
             .thenReturn(orgUser);
         when(organisationApi.getOrganisationByUserId(authToken, serviceAuthToken, userId))
@@ -566,7 +559,6 @@ import static org.mockito.Mockito.when;
         String email = "user@malinator.com";
 
         when(systemUserService.getSysUserToken()).thenReturn("serviceTestAuthtoken");
-        when(maskEmail.mask(email)).thenReturn("u**r@malinator.com");
         // simulate 404 returned by PRD when user not found
         when(organisationApi.findUserByEmail(anyString(), anyString(), eq(email)))
             .thenThrow(feignException(404, "Not Found"));
@@ -591,7 +583,6 @@ import static org.mockito.Mockito.when;
             .build();
 
         when(systemUserService.getSysUserToken()).thenReturn(authToken);
-        when(maskEmail.mask(email)).thenReturn("u**r@malinator.com");
         when(organisationApi.findUserByEmail(anyString(), anyString(), eq(email)))
             .thenReturn(orgUser);
         when(organisationApi.getOrganisationByUserId(anyString(), anyString(), eq(userId)))

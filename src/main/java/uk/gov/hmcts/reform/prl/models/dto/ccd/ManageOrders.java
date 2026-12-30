@@ -70,6 +70,12 @@ public class ManageOrders implements MappableObject {
     private final String orderDirections;
     @JsonProperty("partiesAndRepresentation")
     private final String partiesAndRepresentation;
+    @JsonProperty("didRespondentAttend")
+    private final YesOrNo didRespondentAttend;
+    @JsonProperty("wasRespondentRepresented")
+    private final YesOrNo wasRespondentRepresented;
+    @JsonProperty("termsOfOrderExplainedByCourt")
+    private final String termsOfOrderExplainedByCourt;
     @JsonProperty("penalNoticeNeeded")
     private final List<PenalNoticeOptionEnum> penalNoticeNeeded;
     @JsonProperty("penalNoticeRtf")

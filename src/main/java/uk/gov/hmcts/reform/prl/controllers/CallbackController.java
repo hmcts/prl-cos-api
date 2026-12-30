@@ -361,8 +361,12 @@ public class CallbackController {
 
             // add DFJ filter info based on the Court Name, as the default "court" is likely the CTSC offices
             caseDataUpdated.keySet().removeAll(prlCourtConfigService.getAllCourtFields());
-            caseDataUpdated.putAll(prlCourtConfigService.getDfjAreaFieldsByCourtName(caseData.getCourtName()));
-
+            // if we have a court ID, use that for DFJ lookup, else fall back to name checks.
+            if (isNotEmpty(caseData.getCourtId())) {
+                caseDataUpdated.putAll(prlCourtConfigService.getDfjAreaFieldsByCourtId(caseData.getCourtId()));
+            } else {
+                caseDataUpdated.putAll(prlCourtConfigService.getDfjAreaFieldsByCourtName(caseData.getCourtName()));
+            }
             caseDataUpdated.put("caseFlags", Flags.builder().build());
             confidentialityC8RefugeService.processRefugeDocumentsOnSubmit(
                 caseDataUpdated,

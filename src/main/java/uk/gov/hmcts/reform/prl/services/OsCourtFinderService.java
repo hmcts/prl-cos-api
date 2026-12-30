@@ -57,7 +57,7 @@ public class OsCourtFinderService {
                 systemUserService.getSysUserToken()
             );
             if (courtVenue.isPresent()) {
-                log.info("Found court venue epimmsId {} for postcode {}", courtVenue.get().getCourtEpimmsId(), postcode);
+                log.info("Found C100 court venue with EPIMMS ID {}", courtVenue.get().getCourtEpimmsId());
                 return ImmutablePair.of(courtVenue.get(), getFactCourtDetails(courtVenue.get()));
             }
         }
@@ -78,7 +78,7 @@ public class OsCourtFinderService {
         try {
             osPlacesResponse = osCourtFinderApi.findCouncilByPostcode(postCode);
         } catch (Exception e) {
-            log.info("OsCourtFinderService.getLocalCustodianCodeByPostCode() method is throwing exception : {}",e);
+            log.info("Ordnance Survey local custodian lookup failed (exception type: {})", e.getClass().getSimpleName());
         }
         if (osPlacesResponse != null && !isEmpty(osPlacesResponse.getResults())) {
             List<Result> filteredResultList = osPlacesResponse.getResults().stream()

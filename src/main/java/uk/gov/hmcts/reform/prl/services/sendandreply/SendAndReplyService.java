@@ -1451,10 +1451,11 @@ public class SendAndReplyService {
         Message message = caseData.getSendOrReplyMessage().getSendMessageObject();
 
         if (null != message && ObjectUtils.isNotEmpty(message.getRecipientEmailAddresses())) {
-            log.info("message.getRecipientEmailAddresses()={} for case={}", message.getRecipientEmailAddresses(), caseData.getId());
             final String[] recipientEmailAddresses = message.getRecipientEmailAddresses().split(COMMA);
 
             if (recipientEmailAddresses.length > 0) {
+                log.info("Sending Send and Reply notification to {} recipients for case {}",
+                         recipientEmailAddresses.length, caseData.getId());
                 final EmailTemplateVars emailTemplateVars = buildNotificationEmailOther(caseData);
 
                 for (String recipientEmailAddress : recipientEmailAddresses) {

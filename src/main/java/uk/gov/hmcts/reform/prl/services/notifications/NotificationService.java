@@ -325,7 +325,8 @@ public class NotificationService {
                     .build()
             );
         } catch (SendGridNotificationException e) {
-            log.error("There is a failure in sending email to {} with exception {}", emailAddress, e.getMessage());
+            log.error("Failed to send response document using SendGrid template {} for case {}",
+                      sendgridEmailTemplateName, dynamicDataForEmail.get(CASE_REFERENCE), e);
             throw (new RuntimeException(e));
         }
     }

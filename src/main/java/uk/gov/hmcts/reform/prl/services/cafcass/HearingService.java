@@ -37,7 +37,7 @@ public class HearingService {
             );
             hearingDetails = filterHearings(hearingDetails);
         } catch (Exception e) {
-            log.error("Error in getHearings", e.getMessage());
+            log.error("Error in getHearings {}. Case Id {}", e.getMessage(), caseReferenceNumber, e);
         }
         return hearingDetails;
     }
@@ -51,7 +51,7 @@ public class HearingService {
                 caseIdWithRegionIdMap
             );
         } catch (Exception e) {
-            log.error("Error while getHearingsForAllCases {}", e.getMessage());
+            log.error("Error while getHearingsForAllCases {}", e.getMessage(), e);
             return Collections.emptyList();
         }
         return listOfHearingDetails;

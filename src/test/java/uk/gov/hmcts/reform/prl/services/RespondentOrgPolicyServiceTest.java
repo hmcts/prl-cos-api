@@ -10,7 +10,6 @@ import uk.gov.hmcts.reform.prl.models.complextypes.PartyDetails;
 import uk.gov.hmcts.reform.prl.models.dto.ccd.CaseData;
 import uk.gov.hmcts.reform.prl.services.caseaccess.AssignCaseAccessService;
 import uk.gov.hmcts.reform.prl.utils.ElementUtils;
-import uk.gov.hmcts.reform.prl.utils.MaskEmail;
 
 import java.util.HashMap;
 import java.util.List;
@@ -31,14 +30,12 @@ class RespondentOrgPolicyServiceTest {
     private RespondentOrgPolicyService service;
     private AssignCaseAccessService assignCaseAccessService;
     private OrganisationService organisationService;
-    private MaskEmail maskEmail;
 
     @BeforeEach
     void setUp() {
         assignCaseAccessService = mock(AssignCaseAccessService.class);
         organisationService = mock(OrganisationService.class);
-        maskEmail = mock(MaskEmail.class);
-        service = new RespondentOrgPolicyService(assignCaseAccessService, organisationService, maskEmail);
+        service = new RespondentOrgPolicyService(assignCaseAccessService, organisationService);
 
     }
 
@@ -467,7 +464,6 @@ class RespondentOrgPolicyServiceTest {
 
         when(organisationService.findUserByEmail("missing@solicitor.org"))
             .thenReturn(Optional.empty());
-        when(maskEmail.mask("missing@solicitor.org")).thenReturn("m***@solicitor.org");
 
         Map<String, Object> updated = service.populateRespondentOrganisations(caseDataMap, caseData);
 
