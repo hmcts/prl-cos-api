@@ -2699,7 +2699,10 @@
       "visibility": null
     },
     "applicantOrganisationPolicy": {
-      "Organisation": {},
+      "Organisation": {
+        "OrganisationID": "{{applicantSolicitorOrgId}}",
+        "OrganisationName": "{{applicantSolicitorOrgName}}"
+      },
       "OrgPolicyReference": null,
       "OrgPolicyCaseAssignedRole": "[APPLICANTSOLICITOR]"
     },
