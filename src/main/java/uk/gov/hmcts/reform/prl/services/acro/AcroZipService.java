@@ -130,8 +130,8 @@ public class AcroZipService {
             log.info("Initiating email through sendgrid");
             Response api = sendGrid.api(request);
             log.info("Notification to RPA sent successfully");
-        } catch (IOException ex) {
-            throw new IOException(ex.getMessage());
+        } catch (Exception ex) {
+            log.error("Could not email zip file", ex);
         }
     }
 }
